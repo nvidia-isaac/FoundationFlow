@@ -53,7 +53,8 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {FOUNDATIONFLOW_URL}")
         partial = target.with_suffix(".part")
-        urllib.request.urlretrieve(FOUNDATIONFLOW_URL, partial)
+        # Constant https URL. The file is checked against its SHA-256 below.
+        urllib.request.urlretrieve(FOUNDATIONFLOW_URL, partial)  # nosec B310
         partial.rename(target)
     ok = check(target, FOUNDATIONFLOW_SHA256)
     dinov3 = args.root / "dinov3" / DINOV3_FILE

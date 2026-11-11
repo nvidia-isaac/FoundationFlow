@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from data_tools.trusted_checkpoint import load_foundationstereo_checkpoint
+
 
 class FoundationStereo:
     def __init__(self, checkout, checkpoint, valid_iters=32, device="cuda"):
@@ -38,8 +40,7 @@ class FoundationStereo:
         self.valid_iters = valid_iters
         self.device = torch.device(device)
         model = Model(OmegaConf.create(cfg))
-        ckpt = torch.load(checkpoint, map_location="cpu", weights_only=False)
-        model.load_state_dict(ckpt["model"] if isinstance(ckpt, dict) and "model" in ckpt else ckpt)
+        model.load_state_dict(load_foundationstereo_checkpoint(checkpoint))
         model.to(self.device).eval()
         for p in model.parameters():
             p.requires_grad = False

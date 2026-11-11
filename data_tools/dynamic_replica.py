@@ -40,6 +40,7 @@ import json
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -75,6 +76,8 @@ class RangeFile(io.RawIOBase):
     """Seekable read-only view of a remote file through HTTP range requests."""
 
     def __init__(self, url: str, *, retries: int = 8) -> None:
+        if urllib.parse.urlsplit(url).scheme != "https":
+            raise ValueError(f"expected an https URL, got {url!r}")
         self.url, self.retries, self.position = url, retries, 0
         with self._open(urllib.request.Request(url, method="HEAD")) as response:
             self.size = int(response.headers["Content-Length"])
@@ -82,7 +85,8 @@ class RangeFile(io.RawIOBase):
     def _open(self, request):
         for attempt in range(self.retries):
             try:
-                return urllib.request.urlopen(request, timeout=120)
+                # The URL scheme is checked to be https in __init__.
+                return urllib.request.urlopen(request, timeout=120)  # nosec B310
             except (urllib.error.URLError, TimeoutError, ConnectionError):
                 if attempt == self.retries - 1:
                     raise

@@ -35,6 +35,7 @@ import torch
 from PIL import Image
 
 from data_tools.io import flow as flow_IO
+from data_tools.trusted_checkpoint import load_foundationstereo_checkpoint
 
 DATA_ROOT = os.environ.get(
     "FOUNDATIONFLOW_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
@@ -65,8 +66,7 @@ class FoundationStereo:
         self.padder_cls = InputPadder
 
         model = Network(self.args)
-        state = torch.load(checkpoint, map_location="cpu", weights_only=False)
-        model.load_state_dict(state["model"] if "model" in state else state)
+        model.load_state_dict(load_foundationstereo_checkpoint(checkpoint))
         model.to(self.device).eval()
         # The classifier's last Conv3d runs over the full cost volume; in the default layout
         # cuDNN picks an im2col kernel whose buffer can exceed GPU memory at high resolution.

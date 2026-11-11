@@ -22,6 +22,7 @@ import argparse
 import json
 import random
 import re
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -33,24 +34,32 @@ LISTING = ('https://storage.googleapis.com/storage/v1/b/gresearch/o?prefix=robot
 STEREOLABS = 'https://calib.stereolabs.com/?SN={serial}'
 
 
+def _https(url):
+    """Reject anything but HTTPS, so a malformed URL can never read a local file."""
+
+    if urllib.parse.urlsplit(url).scheme != 'https':
+        raise ValueError(f'expected an https URL, got {url!r}')
+    return url
+
+
 def fetch(url, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.stat().st_size > 0:
         return
     tmp = path.with_suffix(path.suffix + '.part')
-    urllib.request.urlretrieve(url.replace(' ', '%20'), tmp)
+    urllib.request.urlretrieve(_https(url.replace(' ', '%20')), tmp)  # nosec B310
     tmp.rename(path)
 
 
 def stereo_videos(rel):
     """Names of the stereo MP4s an episode has; some episodes only kept the mono exports."""
-    listing = json.loads(urllib.request.urlopen(LISTING.format(rel=rel).replace(' ', '%20'), timeout=60).read())
+    listing = json.loads(urllib.request.urlopen(_https(LISTING.format(rel=rel).replace(' ', '%20')), timeout=60).read())  # nosec B310
     return {item['name'].split('/')[-1] for item in listing.get('items', []) if item['name'].endswith('-stereo.mp4')}
 
 
 def baseline_m(serial):
     """Factory stereo baseline in metres from the Stereolabs calibration file."""
-    text = urllib.request.urlopen(STEREOLABS.format(serial=serial), timeout=60).read().decode()
+    text = urllib.request.urlopen(_https(STEREOLABS.format(serial=serial)), timeout=60).read().decode()  # nosec B310
     stereo = text[text.index('[STEREO]'):]
     return float(re.search(r'Baseline=([0-9.]+)', stereo).group(1)) / 1000.0
 
@@ -75,7 +84,7 @@ def scene_id(episode, entry):
     IoU 0.85 all come from one day and one camera pair."""
     rel = entry['relative_path']
     url = f'{BUCKET}/{rel}/metadata_{episode}.json'.replace(' ', '%20')
-    sid = json.loads(urllib.request.urlopen(url, timeout=60).read()).get('scene_id', -1)
+    sid = json.loads(urllib.request.urlopen(_https(url), timeout=60).read()).get('scene_id', -1)  # nosec B310
     if sid not in (-1, None):
         return sid
     return rel.split('/')[0], tuple(sorted(k for k in entry if k.isdigit())), episode.split('+')[2][:10]
