@@ -4,12 +4,11 @@ Items held back from the first push until they are decided.
 
 ## License
 
-- [ ] Code license. Planned: Apache-2.0. Once approved, add `LICENSE`, restore the
-      `SPDX-License-Identifier` line under each NVIDIA copyright header, add `license` to
-      `pyproject.toml` and `CITATION.cff`, and update the License sections of `README.md` and
-      `model_card.md`.
-- [ ] Model weight license. The weights are trained on top of the frozen DINOv3 backbone (DINOv3
-      License). Decide the license of `foundationflow_v1.pth` and state it in the model card.
+- [ ] OSRB approval of the NVIDIA Source Code License (non-commercial, as for FoundationStereo) for
+      the code and the model weights. The repository already carries it in `LICENSE` and the file
+      headers.
+- [ ] nSpect: set the release type to External: Non-Commercial Research. Confirm with the Security
+      PIC that static analysis is then not required.
 
 ## Model weights
 

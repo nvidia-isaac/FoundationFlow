@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
 
 """Turn a raw Aria Digital Twin sequence into gated scene-flow samples.
 

@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
 
 """When each image row of a DROID camera frame was exposed, and the robot state at that time.
 

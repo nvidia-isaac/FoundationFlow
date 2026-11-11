@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
 
 """Training-free empirical-Bayes fusion of the regressed inverse-depth change with the camera's motion.
 

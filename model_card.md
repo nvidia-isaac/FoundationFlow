@@ -8,10 +8,11 @@ RGB-D frames that share camera intrinsics. It regresses optical flow and inverse
 pixel with a recurrent coarse-to-fine decoder on frozen DINOv3 features. It is trained only on
 simulated data and evaluated zero-shot on real and synthetic benchmarks.
 
-This model is for research and development only.
+This model is for non-commercial research use only.
 
 ### License/Terms of Use
-The license for the model weights and code will be announced with the release. The frozen DINOv3
+The model weights and code are released under the [NVIDIA Source Code License](LICENSE), for
+non-commercial research use only. The frozen DINOv3
 backbone weights required at runtime are governed by the
 [DINOv3 License](foundationflow/model/backbones/dinov3/LICENSE.md).
 

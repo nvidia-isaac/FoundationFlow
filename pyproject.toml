@@ -7,6 +7,7 @@ name = "foundationflow"
 version = "1.0.0"
 description = "FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
 authors = [{ name = "NVIDIA Corporation" }]
 dependencies = [

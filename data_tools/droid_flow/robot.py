@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
 
 """DROID robot model: Franka FR3 with a Robotiq 2F-85 at the flange (MuJoCo Menagerie meshes).
 

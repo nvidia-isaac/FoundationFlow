@@ -1,5 +1,6 @@
 # Adapted from RAFT-3D (https://github.com/princeton-vl/RAFT-3D). See THIRD_PARTY_NOTICES.md.
 # Modifications Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# Modifications are licensed under the NVIDIA Source Code License (non-commercial), see LICENSE.
 
 """Sampling and upsampling helpers for the recurrent decoder."""
 

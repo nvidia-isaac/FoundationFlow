@@ -142,9 +142,9 @@ and evaluation only.
 
 ## License
 
-The license for the code and the model weights will be announced with the release. Parts adapted
-from other projects keep their licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The
-DINOv3 backbone and its weights are under the
+The code and the model weights are released under the [NVIDIA Source Code License](LICENSE), for
+non-commercial research use only. Parts adapted from other projects keep their licenses, listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The DINOv3 backbone and its weights are under the
 [DINOv3 License](foundationflow/model/backbones/dinov3/LICENSE.md).
 
 ## Acknowledgement

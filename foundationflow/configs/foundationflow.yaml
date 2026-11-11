@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
+
 # FoundationFlow model configuration.
 
 # Frozen DINOv3 ViT-L/16 backbone. dinov3_ckpt: null resolves to

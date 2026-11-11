@@ -7,7 +7,7 @@ We welcome bug reports and pull requests. Please open an issue to discuss larger
 - Keep changes focused, and describe what changed and why.
 - Evaluation scripts reproduce the paper's numbers. A change that moves a benchmark number must say
   so and explain why.
-- New source files start with the copyright header used in this repository.
+- New source files start with the copyright and license header used in this repository.
 
 ## Signing your work
 
