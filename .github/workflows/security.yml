@@ -39,7 +39,7 @@ jobs:
           upload: never
           upload-database: false
           output: codeql-results
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: codeql-report
@@ -58,7 +58,7 @@ jobs:
         run: |
           bandit -r foundationflow eval data_tools scripts -f html -o bandit-report.html --exit-zero
           bandit -r foundationflow eval data_tools scripts --severity-level medium
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: bandit-report
