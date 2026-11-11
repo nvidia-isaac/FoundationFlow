@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+*.so
+.venv/
+
+# Weights and data are downloaded, never committed.
+checkpoints/
+data/
+outputs/

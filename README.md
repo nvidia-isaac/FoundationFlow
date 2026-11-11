@@ -1,0 +1,160 @@
+# FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation
+
+<p align="center"><img src="assets/teaser.jpg" width="100%"></p>
+
+FoundationFlow estimates dense 3D scene flow from two RGB-D frames. A single model, trained only on
+simulated data, transfers zero-shot to driving, animation, egocentric video, human motion, and real
+robot manipulation.
+
+## Abstract
+
+Scene flow for embodied systems has to be precise, metric, and generalizable. Currently, no method
+achieves all three. Previous image-based methods fail either to generalize or to reach high
+precision. We present FoundationFlow, a scene-flow model that, trained only on simulated data,
+performs strongly on out-of-distribution (OOD) benchmarks it was never trained on. To achieve this,
+we build the recurrent coarse-to-fine refinement over correlation volumes on top of frozen vision
+foundation models. To close the data gap in the missing regimes, we create the FoundationFlow
+Synthetic Dataset (FFSD), which covers robot manipulation and moving people. Together, these
+advances in model and data let us drop the dense SE(3) prediction of previous methods and its
+complexity. FoundationFlow estimates 2D displacement and inverse-depth change directly, yielding a
+simpler and faster model that keeps its accuracy and generalization. To thoroughly evaluate the
+generalization of our model, we introduce a benchmark suite that covers domains including egocentric
+video, autonomous driving, robotics and human motion. Across the benchmark suite, FoundationFlow
+achieves leading performance, outperforming previous baselines while running 1.7× faster than
+MS-RAFT-3D.
+
+<p align="center"><img src="assets/architecture.jpg" width="100%"></p>
+
+## Installation
+
+```bash
+git clone https://github.com/NVlabs/FoundationFlow.git
+cd FoundationFlow
+conda env create -f environment.yml
+conda activate foundationflow
+```
+
+Or install into an existing environment with PyTorch ≥ 2.4: `pip install -e .`
+
+**Optional: build the CUDA correlation kernel.** Without it, FoundationFlow falls back to a PyTorch
+implementation with the same output that is slower. Building needs the CUDA toolkit matching your
+PyTorch build:
+
+```bash
+pip install --no-build-isolation ./foundationflow/model/motion/correlation_cuda
+```
+
+## Model weights
+
+| Model | Download | Place at | SHA-256 |
+|---|---|---|---|
+| FoundationFlow v1 (paper model, 13.9M trainable parameters) | `foundationflow_v1.pth` (coming soon) | `checkpoints/foundationflow/` | `07ec7f4a…35d0` |
+| DINOv3 ViT-L/16 LVD-1689M (frozen backbone) | [Meta DINOv3 downloads](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/) | `checkpoints/dinov3/dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth` | `8aa4cbdd…6035` |
+
+```bash
+python scripts/download_checkpoints.py   # downloads FoundationFlow (once released) and verifies both files
+```
+
+The DINOv3 weights are distributed by Meta under the
+[DINOv3 License](foundationflow/model/backbones/dinov3/LICENSE.md). Request them from Meta, or point
+`$DINOV3_CKPT_ROOT` (or `--dinov3`) at an existing copy.
+
+## Run the demo
+
+```bash
+python scripts/run_demo.py --out_dir outputs/demo
+```
+
+This runs the model on a real robot pair from [DROID](https://droid-dataset.github.io/) in
+`assets/demo/`. It writes `scene_flow.npz` and `visualization.png`, with optical flow and depth
+change below the input frames. For your own data:
+
+```bash
+python scripts/run_demo.py --image1 rgb1.png --image2 rgb2.png \
+    --depth1 depth1.png --depth2 depth2.png --intrinsics K.txt --out_dir outputs/mine
+```
+
+Depth is a 16-bit PNG in millimeters (`--depth_png_scale 1000`) or a `.npy` file in meters.
+`K.txt` holds the 3×3 camera matrix shared by both frames. Zero or missing depth is allowed.
+
+## Python API
+
+```python
+from foundationflow import FoundationFlow
+
+model = FoundationFlow.from_pretrained("checkpoints/foundationflow/foundationflow_v1.pth")
+result = model.predict(rgb1, rgb2, depth1, depth2, K).numpy()  # RGB uint8, depth in meters, 3x3 K
+
+result.flow2d                # (H, W, 2) optical flow in pixels
+result.inverse_depth_change  # (H, W)    change of inverse depth, 1/m
+result.flow3d                # (H, W, 3) 3D motion in meters, in the frame-1 camera frame
+result.depth2                # (H, W)    depth of each frame-1 pixel at frame 2, in meters
+```
+
+The model regresses `(du, dv, d(1/Z))` per pixel. Metric 3D flow follows from the frame-1 depth and
+the intrinsics. `predict` also takes batched `(B, 3, H, W)` tensors. `camera_motion_fusion=False`
+returns the raw network prediction without the training-free camera-motion fusion (Sec. 3.5 of the
+paper), which only changes the inverse-depth change.
+
+### Depth scale
+
+The network works in depth units of `depth_scale` per meter (default `2.0`). Use the value for the
+kind of scene you run on. These are the values behind the paper's numbers:
+
+| Scenes | `depth_scale` | Paper benchmarks |
+|---|---|---|
+| Indoor, tabletop, room scale (default) | `2.0` | ADT-Flow, Dynamic Replica, Panoptic Studio, DROID-Flow |
+| Animation (Spring) | `2.31` (`0.15` per unit of `f/disparity`, baseline 0.065 m) | Spring |
+| Driving | `0.19` (`0.1` per unit of `f/disparity`, baseline 0.54 m) | KITTI |
+
+## Results
+
+Zero-shot: no benchmark is used for training or checkpoint selection, so all six are
+out-of-distribution. Every method gets the same input depth. KITTI and Spring report outlier rates
+(%) and the other benchmarks report EPE2D (px), EPE3D (mm), and the fraction of pixels below 1 px.
+See [docs/evaluation.md](docs/evaluation.md) for the protocol.
+
+| Benchmark | Domain | Metrics | FoundationFlow |
+|---|---|---|---|
+| KITTI 2015 (frames 157–199) | Driving | D2 / Fl / SF ↓ | 3.87 / 4.23 / 5.51 |
+| Spring (9 training scenes) | Animation | D2 / Fl / SF ↓ | 9.97 / 7.28 / 13.71 |
+| ADT-Flow | Egocentric | EPE2D ↓ / EPE3D ↓ / <1px ↑ | 0.760 / 5.77 / 83.54 |
+| Dynamic Replica | Indoor dynamic | EPE2D ↓ / EPE3D ↓ / <1px ↑ | 0.347 / 1.48 / 95.27 |
+| Panoptic Studio | Human motion | EPE2D ↓ / EPE3D ↓ / <1px ↑ | 1.148 / 24.36 / 71.75 |
+| DROID-Flow | Robotics | EPE2D ↓ / EPE3D ↓ / <1px ↑ | 2.611 / 3.26 / 42.04 |
+
+## Evaluation
+
+The benchmark suite, its construction from public data, and the evaluation scripts are documented in
+[docs/evaluation.md](docs/evaluation.md), with one page per benchmark in
+[docs/benchmarks/](docs/benchmarks/). For example:
+
+```bash
+python scripts/reproduce_paper.py --out_dir outputs/paper   # all six benchmarks vs. the paper
+python -m eval.kitti                                        # a single benchmark
+```
+
+## Training data
+
+The model was trained on FlyingThings3D, Monkaa, Driving, Virtual KITTI 2, Sintel, and the
+FoundationFlow Synthetic Dataset (FFSD), rendered in Isaac Sim. This repository provides inference
+and evaluation only.
+
+## License
+
+The license for the code and the model weights will be announced with the release. Parts adapted
+from other projects keep their licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The
+DINOv3 backbone and its weights are under the
+[DINOv3 License](foundationflow/model/backbones/dinov3/LICENSE.md).
+
+## Acknowledgement
+
+FoundationFlow builds on [RAFT-3D](https://github.com/princeton-vl/RAFT-3D),
+[MS-RAFT-3D](https://github.com/cv-stuttgart/MS-RAFT-3D), [DINOv3](https://github.com/facebookresearch/dinov3),
+and [FoundationStereo](https://github.com/NVlabs/FoundationStereo). We thank the authors of the
+datasets in our benchmark suite: KITTI, Spring, Aria Digital Twin, Dynamic Replica, Panoptic Studio
+and TAPVid-3D, and DROID.
+
+## Contact
+
+For questions, please open a GitHub issue.

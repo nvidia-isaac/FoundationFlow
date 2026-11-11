@@ -1,0 +1,30 @@
+# FoundationFlow model configuration.
+
+# Frozen DINOv3 ViT-L/16 backbone. dinov3_ckpt: null resolves to
+# $DINOV3_CKPT_ROOT or checkpoints/dinov3/.
+dinov3_size: vitl16
+dinov3_ckpt: null
+# 0-indexed DINOv3 blocks read by the context pyramid (deep to shallow, for
+# strides 16, 8, 4, 2) and by the matching pyramid.
+context_feature_layers: [23, 17, 11, 4]
+matching_feature_layers: [17, 11]
+
+# Decoder widths. The context pyramid splits into the initial recurrent state
+# h0 (hidden_dim) and the context input c (context_dim = 3 * hidden_dim).
+decoder_dim: 256
+direct_head_dim: 256
+hidden_dim: 256
+context_dim: 768
+
+# Recurrent iterations at strides 16, 8, 4, 2.
+iterations: [4, 5, 5, 6]
+# Local correlation: two pyramid levels with radius 4.
+correlation_levels: 2
+correlation_radius: 4
+# Gauss-Newton steps of the robust rigid fit before every update.
+rigid_prior_iterations: 4
+
+# Training-free camera-motion fusion at inference (Sec. 3.5 of the paper).
+# Set to null to return the raw network prediction.
+camera_motion_fusion_postprocess:
+  iterations: 25
