@@ -1,5 +1,5 @@
-# Adapted from RAFT-3D (https://github.com/princeton-vl/RAFT-3D) and MS-RAFT-3D
-# (https://github.com/cv-stuttgart/MS-RAFT-3D). See THIRD_PARTY_NOTICES.md.
+# Adapted from RAFT-3D (https://github.com/princeton-vl/RAFT-3D). See THIRD_PARTY_NOTICES.md.
+# Modifications Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
 
 """Convolutional GRU of the recurrent decoder."""
 

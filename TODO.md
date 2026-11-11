@@ -10,10 +10,6 @@ Items held back from the first push until they are decided.
       `model_card.md`.
 - [ ] Model weight license. The weights are trained on top of the frozen DINOv3 backbone (DINOv3
       License). Decide the license of `foundationflow_v1.pth` and state it in the model card.
-- [ ] MS-RAFT-3D code. `sampling.py`, `recurrent.py`, and `data_tools/readers/kitti.py` are adapted
-      from MS-RAFT-3D, whose BSD license carries a nuclear/military-facility use notice
-      (`THIRD_PARTY_NOTICES.md`). Confirm it is compatible with the chosen license, or rewrite
-      those files.
 
 ## Model weights
 

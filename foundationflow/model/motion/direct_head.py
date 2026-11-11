@@ -13,7 +13,7 @@ from .context_encoder import DINOv3ContextEncoder
 from .correlation import CorrBlock
 from .direct_update_block import DirectFlowUpdateBlock
 from .rigid_prior import fit_rigid_motion
-from .sampling import cvx_upsample, depth_sampler, downsample_depth, upsample_bilinear
+from .sampling import cvx_upsample, depth_sampler
 
 
 @dataclass(frozen=True)
@@ -33,8 +33,15 @@ def _upsample_projective_flow(flow, mask):
     return _scale_projective_flow(cvx_upsample(flow, mask), 2)
 
 
-def _bilinear_projective_flow(flow, factor):
-    return _scale_projective_flow(upsample_bilinear(flow, factor), factor)
+def _subsample_depth(depth, stride):
+    """Pick the depth sample nearest the center of each ``stride x stride`` cell.
+
+    Depth is point-sampled, not averaged, so a cell on an occlusion boundary keeps a real
+    surface depth instead of a blend of foreground and background.
+    """
+
+    offset = (stride - 1) // 2
+    return depth[:, offset::stride, offset::stride]
 
 
 def _safe_inverse_depth(depth):
@@ -153,8 +160,8 @@ class FoundationFlowMotionHead(nn.Module):
             net, inp = torch.tanh(net), torch.relu(inp)
             scale = 16 // (2**index)
             intrinsics_scale = intrinsics / scale
-            depth1_scale = downsample_depth(depth1, scale)
-            depth2_scale = downsample_depth(depth2, scale)
+            depth1_scale = _subsample_depth(depth1, scale)
+            depth2_scale = _subsample_depth(depth2, scale)
             inv_depth1, depth1_valid = _safe_inverse_depth(depth1_scale)
             inv_depth2, _ = _safe_inverse_depth(depth2_scale)
 
