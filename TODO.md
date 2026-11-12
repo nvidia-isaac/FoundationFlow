@@ -12,10 +12,10 @@ Items held back from the first push until they are decided.
 
 ## Model weights
 
-- [ ] Upload `foundationflow_v1.pth` (sha256 `07ec7f4a5132b76bedd9848e9064fafa09b9f1ae1f051b68ef37bd9ba0cd35d0`)
-      to Hugging Face. `scripts/download_checkpoints.py` expects
-      `https://huggingface.co/nvidia/FoundationFlow/resolve/main/foundationflow_v1.pth`.
-- [ ] Link the weights in the README model table.
+- [ ] Make https://huggingface.co/nvidia/FoundationFlow public at release. It is private for now, so
+      `scripts/download_checkpoints.py` cannot download it anonymously yet.
+- [ ] If OSRB approves, replace the checkpoint with one that bundles the DINOv3 ViT-L/16 weights and
+      add the DINOv3 License to the Hugging Face repo.
 
 ## Datasets
 
