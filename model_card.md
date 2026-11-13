@@ -84,7 +84,7 @@ faster training and inference times compared to CPU-only solutions.
 
 ## Software Integration:
 **Runtime Engine(s):**
-* Not Applicable (N/A): PyTorch
+* PyTorch
 
 **Supported Hardware Microarchitecture Compatibility:**
 * NVIDIA Ampere
