@@ -105,6 +105,9 @@ FoundationFlow (`foundationflow_v1.pth`), the model reported in the paper.
 ## Training, Testing, and Evaluation Datasets:
 
 ## Training Dataset:
+**Link:** [FoundationFlow Synthetic Dataset (FFSD)](https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset).
+The other training datasets are publicly available from their authors.
+
 All training data is rendered. No real images are used.
 - FlyingThings3D, Monkaa, Driving (synthetic objects, animation, driving)
 - Virtual KITTI 2 (synthetic driving)
