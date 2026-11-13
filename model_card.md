@@ -2,8 +2,8 @@
 
 ### Description:
 FoundationFlow estimates dense 3D scene flow, the motion of every visible surface point, between two
-RGB-D (red, green, blue, and depth) frames that share camera intrinsics. It regresses optical flow and inverse-depth change per
-pixel with a recurrent coarse-to-fine decoder on frozen DINOv3 (self-supervised Vision Transformer) features. It is trained only on
+RGB-D frames that share camera intrinsics. It regresses optical flow and inverse-depth change per
+pixel with a recurrent coarse-to-fine decoder on frozen DINOv3 features. It is trained only on
 simulated data and evaluated zero-shot on real and synthetic benchmarks. FoundationFlow was
 developed by NVIDIA.
 
@@ -38,10 +38,10 @@ Hugging Face 11/27/2026 via [https://huggingface.co/nvidia/FoundationFlow](https
 (ConvGRU)
 
 **Network Architecture:** FoundationFlow, a new architecture described below
-- Frozen DINOv3 Vision Transformer (ViT)-L/16 (LVD-1689M) encoder.
+- Frozen DINOv3 ViT-L/16 (LVD-1689M) encoder.
 - Trained context pyramid (DPT-style) and matching pyramid (DINOv3 features combined with a shallow
-  convolutional neural network (CNN)), at strides 16, 8, 4, and 2.
-- Direct recurrent decoder: a convolutional gated recurrent unit (ConvGRU) updates the scene flow `(du, dv, d(1/Z))` from local
+  CNN), at strides 16, 8, 4, and 2.
+- Direct recurrent decoder: a ConvGRU updates the scene flow `(du, dv, d(1/Z))` from local
   correlation lookups, with 4, 5, 5, and 6 iterations per level. A robust rigid fit to the current
   estimate is an extra input.
 - Training-free camera-motion fusion of the inverse-depth change at inference.
