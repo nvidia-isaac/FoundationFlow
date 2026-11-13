@@ -25,8 +25,8 @@ dynamic scenes from RGB-D input, for example to separate independently moving ob
 motion or to track manipulated objects.
 
 ### Release Date:
-Github [TBD] via [https://github.com/NVlabs/FoundationFlow](https://github.com/NVlabs/FoundationFlow) <br>
-Hugging Face [TBD] via [https://huggingface.co/nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow) <br>
+GitHub 11/27/2026 via [https://github.com/NVlabs/FoundationFlow](https://github.com/NVlabs/FoundationFlow) <br>
+Hugging Face 11/27/2026 via [https://huggingface.co/nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow) <br>
 
 ## Reference(s):
 - FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation (paper link to be added).
