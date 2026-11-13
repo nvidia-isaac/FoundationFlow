@@ -1,39 +1,43 @@
-# FoundationFlow Model Card
+# Model Overview
 
-## Model Overview
-
-### Description
+### Description:
 FoundationFlow estimates dense 3D scene flow, the motion of every visible surface point, between two
 RGB-D frames that share camera intrinsics. It regresses optical flow and inverse-depth change per
 pixel with a recurrent coarse-to-fine decoder on frozen DINOv3 features. It is trained only on
-simulated data and evaluated zero-shot on real and synthetic benchmarks.
+simulated data and evaluated zero-shot on real and synthetic benchmarks. FoundationFlow was
+developed by NVIDIA.
 
-This model is for non-commercial research use only.
+This model is for research and development only.
 
-### License/Terms of Use
-The model weights and code are released under the [NVIDIA Source Code License](LICENSE), for
-non-commercial research use only. The frozen DINOv3
-backbone weights required at runtime are governed by the
-[DINOv3 License](foundationflow/model/backbones/dinov3/LICENSE.md).
+### License/Terms of Use:
+The model weights and code are released under the
+[NVIDIA Source Code License](https://github.com/NVlabs/FoundationFlow/blob/main/LICENSE), for
+non-commercial research use only. The frozen DINOv3 backbone weights required at runtime are governed
+by the
+[DINOv3 License](https://github.com/NVlabs/FoundationFlow/blob/main/foundationflow/model/backbones/dinov3/LICENSE.md).
 
-### Deployment Geography
+### Deployment Geography:
 Global
 
-### Use Case
+### Use Case:
 Researchers and developers in robotics, autonomous systems, and 3D vision who need dense motion of
 dynamic scenes from RGB-D input, for example to separate independently moving objects from camera
 motion or to track manipulated objects.
 
-### Release Date
-To be announced.
+### Release Date:
+Github [TBD] via [https://github.com/NVlabs/FoundationFlow](https://github.com/NVlabs/FoundationFlow) <br>
+Hugging Face [TBD] via [https://huggingface.co/nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow) <br>
 
-## Reference
-FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation.
+## Reference(s):
+- FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation (paper link to be added).
+- Code: [NVlabs/FoundationFlow](https://github.com/NVlabs/FoundationFlow)
+- Backbone: [DINOv3](https://github.com/facebookresearch/dinov3)
 
-## Model Architecture
-**Architecture Type:** Transformer feature backbone with a convolutional recurrent decoder.
+## Model Architecture:
+**Architecture Type:** Hybrid: Transformer (frozen ViT encoder) and Recurrent Neural Network
+(convolutional GRU decoder)
 
-**Network Architecture:**
+**Network Architecture:** FoundationFlow (not listed)
 - Frozen DINOv3 ViT-L/16 (LVD-1689M) encoder.
 - Trained context pyramid (DPT-style) and matching pyramid (DINOv3 features combined with a shallow
   CNN), at strides 16, 8, 4, and 2.
@@ -42,26 +46,35 @@ FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation.
   estimate is an extra input.
 - Training-free camera-motion fusion of the inverse-depth change at inference.
 
-**Number of model parameters:** 13.9M trained parameters plus 0.3B frozen DINOv3 parameters.
+**This model was developed based on:** DINOv3 ViT-L/16 (LVD-1689M), used frozen.
 
-## Input
-**Input Types:** Two RGB images, two depth maps, camera intrinsics.
+**Number of model parameters:** 1.4*10^7 trained parameters, plus 3.0*10^8 frozen DINOv3 parameters.
 
-**Input Formats:** RGB images as uint8 arrays. Depth as float32 arrays in meters. Intrinsics as a
-3×3 matrix.
+## Input(s):
+**Input Type(s):** Image, Other (depth maps, camera intrinsics)
 
-**Input Parameters:** Two-dimensional (images, depth), plus a 3×3 matrix.
+**Input Format(s):**
+- Image: Red, Green, Blue (RGB), uint8
+- Depth: float32, meters
+- Camera intrinsics: 3×3 matrix
 
-**Other Properties Related to Input:** Both frames share intrinsics. Any resolution is accepted
-(internally padded to a multiple of 16). Missing depth may be marked by zero. A depth scale converts
-meters into the model's depth units (default 2.0 per meter for room-scale scenes).
+**Input Parameters:**
+- Image: Two-Dimensional (2D)
+- Depth: Two-Dimensional (2D)
+- Camera intrinsics: 3×3 matrix
 
-## Output
-**Output Types:** Dense optical flow, inverse-depth change, 3D scene flow.
+**Other Properties Related to Input:** Two RGB frames and their two depth maps, sharing one set of
+intrinsics. Any resolution is accepted (internally padded to a multiple of 16). Missing depth may be
+marked by zero. A depth scale converts meters into the model's depth units (default 2.0 per meter
+for room-scale scenes).
 
-**Output Format:** float32 arrays.
+## Output(s)
+**Output Type(s):** Other (dense optical flow, inverse-depth change, 3D scene flow)
 
-**Output Parameters:** Two-dimensional, `(H, W, 2)`, `(H, W)`, and `(H, W, 3)`.
+**Output Format(s):** float32 arrays
+
+**Output Parameters:** Two-Dimensional (2D): `(H, W, 2)` optical flow, `(H, W)` inverse-depth change,
+and `(H, W, 3)` 3D scene flow.
 
 **Other Properties Related to Output:** 3D flow is in meters in the frame-1 camera frame.
 
@@ -69,20 +82,30 @@ Our AI models are designed and/or optimized to run on NVIDIA GPU-accelerated sys
 NVIDIA's hardware (e.g. GPU cores) and software frameworks (e.g., CUDA libraries), the model achieves
 faster training and inference times compared to CPU-only solutions.
 
-## Software Integration
-**Runtime Engine:** PyTorch
+## Software Integration:
+**Runtime Engine(s):**
+* Not Applicable (N/A): PyTorch
 
-**Supported Hardware Microarchitecture Compatibility:** NVIDIA Ampere, NVIDIA Ada Lovelace, NVIDIA
-Hopper.
+**Supported Hardware Microarchitecture Compatibility:**
+* NVIDIA Ampere
+* NVIDIA Hopper
+* NVIDIA Lovelace
 
-**Preferred/Supported Operating System:** Linux
+**Supported Operating System(s):**
+* Linux
 
-## Model Version
-FoundationFlow v1 (`foundationflow_v1.pth`), the model reported in the paper.
+The integration of foundation and fine-tuned models into AI systems requires additional testing using
+use-case-specific data to ensure safe and effective deployment. Following the V-model methodology,
+iterative testing and validation at both unit and system levels are essential to mitigate risks, meet
+technical and functional requirements, and ensure compliance with safety and ethical standards before
+deployment.
 
-## Training, Testing, and Evaluation Datasets
+## Model Version(s):
+FoundationFlow (`foundationflow_v1.pth`), the model reported in the paper.
 
-### Training Dataset
+## Training, Testing, and Evaluation Datasets:
+
+## Training Dataset:
 All training data is rendered. No real images are used.
 - FlyingThings3D, Monkaa, Driving (synthetic objects, animation, driving)
 - Virtual KITTI 2 (synthetic driving)
@@ -91,12 +114,27 @@ All training data is rendered. No real images are used.
   Galbot, and AgiBot robots performing manipulation tasks) and FFSD-Human (motion generated with
   Kimodo on skinned characters in furnished rooms).
 
-**Data Collection Method:** Synthetic
+### Data Modality:
+* Image (RGB)
+* Other: depth maps, camera intrinsics, and scene-flow ground truth
 
-**Labeling Method:** Synthetic (rendered ground truth)
+### Training Data Size:
+* Image: 1 Million to 1 Billion Images (about 2.2 million RGB-D frame pairs)
 
-### Evaluation Dataset
-No benchmark is used for training or checkpoint selection.
+**Data Collection Method by dataset:** Synthetic
+
+**Labeling Method by dataset:** Synthetic (rendered ground truth)
+
+**Properties:** 2,191,658 rendered RGB-D frame pairs with dense scene-flow ground truth:
+FlyingThings3D 68,096, Monkaa 17,232, Driving 8,768, Virtual KITTI 2 21,210, Sintel 1,041,
+FFSD-Robotics 1,651,816, and FFSD-Human 423,495. All content is machine-generated; FFSD-Human uses
+synthetic characters and contains no personal data.
+
+### Testing Dataset:
+No separate testing dataset. No benchmark is used for training or checkpoint selection.
+
+### Evaluation Dataset:
+All benchmarks are out-of-distribution: none is used for training or checkpoint selection.
 - KITTI 2015 scene flow (training frames 157–199), driving, real.
 - Spring (9 training scenes), animation, synthetic.
 - ADT-Flow, built from Aria Digital Twin, egocentric, real.
@@ -104,23 +142,46 @@ No benchmark is used for training or checkpoint selection.
 - Panoptic Studio from TAPVid-3D, human motion, real.
 - DROID-Flow, built from DROID, robot manipulation, real.
 
-**Data Collection Method:** Hybrid: real sensor captures and synthetic renders.
+**Benchmark Score:**
 
-**Labeling Method:** Hybrid: sensor-derived, motion capture, kinematics, and rendered ground truth.
+| Benchmark | Metrics | FoundationFlow |
+|---|---|---|
+| KITTI 2015 | D2 / Fl / SF outliers (%) | 3.87 / 4.23 / 5.51 |
+| Spring | D2 / Fl / SF outliers (%, 1 px) | 9.97 / 7.28 / 13.71 |
+| ADT-Flow | EPE2D (px) / EPE3D (mm) / <1 px (%) | 0.760 / 5.77 / 83.54 |
+| Dynamic Replica | EPE2D (px) / EPE3D (mm) / <1 px (%) | 0.347 / 1.48 / 95.27 |
+| Panoptic Studio | EPE2D (px) / EPE3D (mm) / <1 px (%) | 1.148 / 24.36 / 71.75 |
+| DROID-Flow | EPE2D (px) / EPE3D (mm) / <1 px (%) | 2.611 / 3.26 / 42.04 |
 
-**Results:** See [README.md](README.md#results).
+KITTI and Spring are scored on training frames; the Spring numbers use the training split, left
+camera, forward flow, and estimated disparity, so they are not comparable to the Spring leaderboard.
 
-## Inference
-**Engine:** PyTorch
+**Data Collection Method by dataset:** Hybrid: Automatic/Sensors, Synthetic
 
-**Test Hardware:** NVIDIA RTX 6000 Ada, NVIDIA H100.
+**Labeling Method by dataset:** Hybrid: Automatic/Sensors (sensor-derived, motion capture,
+kinematics), Synthetic (rendered ground truth)
 
-## Ethical Considerations
+**Properties:** 3,214 RGB-D frame pairs: KITTI 43, Spring 90, ADT-Flow 536, Dynamic Replica 600,
+Panoptic Studio 1,590, and DROID-Flow 355. Real captures come from stereo cameras (KITTI, DROID),
+Aria glasses (ADT), and a multi-camera dome (Panoptic Studio). The real benchmarks show people as
+recorded in their public source datasets.
+
+## Inference:
+**Acceleration Engine:** Not Applicable (N/A), PyTorch
+
+**Test Hardware:**
+* NVIDIA Ada Lovelace RTX 6000 Ada
+* NVIDIA Hopper H100
+
+## Ethical Considerations:
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and
-practices to enable development for a wide array of AI applications. When downloaded or used in
-accordance with our terms of service, developers should work with their internal model team to
-ensure this model meets requirements for the relevant industry and use case and addresses
-unforeseen product misuse.
+practices to enable development for a wide array of AI applications. Developers should work with
+their internal model team to ensure this model meets requirements for the relevant industry and use
+case and addresses unforeseen product misuse.
 
-Please report security vulnerabilities or NVIDIA AI Concerns
+Please make sure you have proper rights and permissions for all input image and video content; if
+image or video includes people, personal health information, or intellectual property, the image or
+video generated will not blur or maintain proportions of image subjects included.
+
+Please report model quality, risk, security vulnerabilities or NVIDIA AI Concerns
 [here](https://www.nvidia.com/en-us/support/submit-security-vulnerability/).
