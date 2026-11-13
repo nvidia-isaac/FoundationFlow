@@ -2,8 +2,8 @@
 
 ### Description:
 FoundationFlow estimates dense 3D scene flow, the motion of every visible surface point, between two
-RGB-D frames that share camera intrinsics. It regresses optical flow and inverse-depth change per
-pixel with a recurrent coarse-to-fine decoder on frozen DINOv3 features. It is trained only on
+RGB-D (red, green, blue, and depth) frames that share camera intrinsics. It regresses optical flow and inverse-depth change per
+pixel with a recurrent coarse-to-fine decoder on frozen DINOv3 (self-supervised Vision Transformer) features. It is trained only on
 simulated data and evaluated zero-shot on real and synthetic benchmarks. FoundationFlow was
 developed by NVIDIA.
 
@@ -34,14 +34,13 @@ Hugging Face [TBD] via [https://huggingface.co/nvidia/FoundationFlow](https://hu
 - Backbone: [DINOv3](https://github.com/facebookresearch/dinov3)
 
 ## Model Architecture:
-**Architecture Type:** Hybrid: Transformer (frozen ViT encoder) and Recurrent Neural Network
-(convolutional GRU decoder)
+**Architecture Type:** Other: Hybrid: Transformer and Recurrent Neural Network
 
-**Network Architecture:** FoundationFlow (not listed)
-- Frozen DINOv3 ViT-L/16 (LVD-1689M) encoder.
+**Network Architecture:** Other: FoundationFlow
+- Frozen DINOv3 Vision Transformer (ViT)-L/16 (LVD-1689M) encoder.
 - Trained context pyramid (DPT-style) and matching pyramid (DINOv3 features combined with a shallow
-  CNN), at strides 16, 8, 4, and 2.
-- Direct recurrent decoder: a ConvGRU updates the scene flow `(du, dv, d(1/Z))` from local
+  convolutional neural network (CNN)), at strides 16, 8, 4, and 2.
+- Direct recurrent decoder: a convolutional gated recurrent unit (ConvGRU) updates the scene flow `(du, dv, d(1/Z))` from local
   correlation lookups, with 4, 5, 5, and 6 iterations per level. A robust rigid fit to the current
   estimate is an extra input.
 - Training-free camera-motion fusion of the inverse-depth change at inference.
@@ -51,7 +50,7 @@ Hugging Face [TBD] via [https://huggingface.co/nvidia/FoundationFlow](https://hu
 **Number of model parameters:** 1.4*10^7 trained parameters, plus 3.0*10^8 frozen DINOv3 parameters.
 
 ## Input(s):
-**Input Type(s):** Image, Other (depth maps, camera intrinsics)
+**Input Type(s):** Image, Other: depth maps, camera intrinsics
 
 **Input Format(s):**
 - Image: Red, Green, Blue (RGB), uint8
@@ -69,7 +68,7 @@ marked by zero. A depth scale converts meters into the model's depth units (defa
 for room-scale scenes).
 
 ## Output(s)
-**Output Type(s):** Other (dense optical flow, inverse-depth change, 3D scene flow)
+**Output Type(s):** Other: dense optical flow, inverse-depth change, 3D scene flow
 
 **Output Format(s):** float32 arrays
 
@@ -128,10 +127,18 @@ All training data is rendered. No real images are used.
 **Properties:** 2,191,658 rendered RGB-D frame pairs with dense scene-flow ground truth:
 FlyingThings3D 68,096, Monkaa 17,232, Driving 8,768, Virtual KITTI 2 21,210, Sintel 1,041,
 FFSD-Robotics 1,651,816, and FFSD-Human 423,495. All content is machine-generated; FFSD-Human uses
-synthetic characters and contains no personal data.
+synthetic characters and contains no personal data. The data contains no text or speech, so linguistic
+characteristics are not applicable.
 
 ### Testing Dataset:
-No separate testing dataset. No benchmark is used for training or checkpoint selection.
+Not Applicable. There is no separate testing dataset, and no benchmark is used for training or
+checkpoint selection.
+
+**Data Collection Method by dataset:** Not Applicable
+
+**Labeling Method by dataset:** Not Applicable
+
+**Properties:** Not Applicable
 
 ### Evaluation Dataset:
 All benchmarks are out-of-distribution: none is used for training or checkpoint selection.
@@ -164,7 +171,8 @@ kinematics), Synthetic (rendered ground truth)
 **Properties:** 3,214 RGB-D frame pairs: KITTI 43, Spring 90, ADT-Flow 536, Dynamic Replica 600,
 Panoptic Studio 1,590, and DROID-Flow 355. Real captures come from stereo cameras (KITTI, DROID),
 Aria glasses (ADT), and a multi-camera dome (Panoptic Studio). The real benchmarks show people as
-recorded in their public source datasets.
+recorded in their public source datasets. The data contains no text or speech, so linguistic
+characteristics are not applicable.
 
 ## Inference:
 **Acceleration Engine:** Not Applicable (N/A), PyTorch
