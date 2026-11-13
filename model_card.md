@@ -34,9 +34,10 @@ Hugging Face 11/27/2026 via [https://huggingface.co/nvidia/FoundationFlow](https
 - Backbone: [DINOv3](https://github.com/facebookresearch/dinov3)
 
 ## Model Architecture:
-**Architecture Type:** Other: Hybrid: Transformer and Recurrent Neural Network
+**Architecture Type:** Other: Transformer encoder (frozen DINOv3) with a Recurrent Neural Network decoder
+(ConvGRU)
 
-**Network Architecture:** Other: FoundationFlow
+**Network Architecture:** Other: FoundationFlow, a new architecture described below
 - Frozen DINOv3 Vision Transformer (ViT)-L/16 (LVD-1689M) encoder.
 - Trained context pyramid (DPT-style) and matching pyramid (DINOv3 features combined with a shallow
   convolutional neural network (CNN)), at strides 16, 8, 4, and 2.
