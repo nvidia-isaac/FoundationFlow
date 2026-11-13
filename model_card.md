@@ -34,10 +34,10 @@ Hugging Face 11/27/2026 via [https://huggingface.co/nvidia/FoundationFlow](https
 - Backbone: [DINOv3](https://github.com/facebookresearch/dinov3)
 
 ## Model Architecture:
-**Architecture Type:** Other: Transformer encoder (frozen DINOv3) with a Recurrent Neural Network decoder
+**Architecture Type:** Transformer encoder (frozen DINOv3) with a Recurrent Neural Network decoder
 (ConvGRU)
 
-**Network Architecture:** Other: FoundationFlow, a new architecture described below
+**Network Architecture:** FoundationFlow, a new architecture described below
 - Frozen DINOv3 Vision Transformer (ViT)-L/16 (LVD-1689M) encoder.
 - Trained context pyramid (DPT-style) and matching pyramid (DINOv3 features combined with a shallow
   convolutional neural network (CNN)), at strides 16, 8, 4, and 2.
@@ -51,7 +51,7 @@ Hugging Face 11/27/2026 via [https://huggingface.co/nvidia/FoundationFlow](https
 **Number of model parameters:** 1.4*10^7 trained parameters, plus 3.0*10^8 frozen DINOv3 parameters.
 
 ## Input(s):
-**Input Type(s):** Image, Other: depth maps, camera intrinsics
+**Input Type(s):** Image, depth maps, camera intrinsics
 
 **Input Format(s):**
 - Image: Red, Green, Blue (RGB), uint8
@@ -69,7 +69,7 @@ marked by zero. A depth scale converts meters into the model's depth units (defa
 for room-scale scenes).
 
 ## Output(s)
-**Output Type(s):** Other: dense optical flow, inverse-depth change, 3D scene flow
+**Output Type(s):** Dense optical flow, inverse-depth change, 3D scene flow
 
 **Output Format(s):** float32 arrays
 
@@ -119,7 +119,7 @@ All training data is rendered. No real images are used.
 
 ### Data Modality:
 * Image (RGB)
-* Other: depth maps, camera intrinsics, and scene-flow ground truth
+* Depth maps, camera intrinsics, and scene-flow ground truth
 
 ### Training Data Size:
 * Image: 1 Million to 1 Billion Images (about 2.2 million RGB-D frame pairs)
