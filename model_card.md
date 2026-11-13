@@ -184,7 +184,7 @@ recorded in their public source datasets. The data contains no text or speech, s
 characteristics are not applicable.
 
 ## Inference:
-**Acceleration Engine:** PyTorch
+**Acceleration Engine:** N/A
 
 **Test Hardware:**
 * NVIDIA Ada Lovelace RTX 6000 Ada
