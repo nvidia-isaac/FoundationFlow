@@ -134,14 +134,19 @@ synthetic characters and contains no personal data. The data contains no text or
 characteristics are not applicable.
 
 ### Testing Dataset:
-Not Applicable. There is no separate testing dataset, and no benchmark is used for training or
-checkpoint selection.
+Held-out splits of the training datasets, never trained on, used to monitor validation loss during
+training:
+- FlyingThings3D (test split)
+- FFSD-Robotics (held-out Franka, Galbot, and AgiBot episodes)
+- FFSD-Human (held-out sequences)
 
-**Data Collection Method by dataset:** Not Applicable
+**Data Collection Method by dataset:** Synthetic
 
-**Labeling Method by dataset:** Not Applicable
+**Labeling Method by dataset:** Synthetic (rendered ground truth)
 
-**Properties:** Not Applicable
+**Properties:** 493 rendered RGB-D frame pairs with dense scene-flow ground truth: FlyingThings3D 100,
+FFSD-Robotics 273, and FFSD-Human 120. All content is machine-generated and contains no personal data.
+The data contains no text or speech, so linguistic characteristics are not applicable.
 
 ### Evaluation Dataset:
 All benchmarks are out-of-distribution: none is used for training or checkpoint selection.
