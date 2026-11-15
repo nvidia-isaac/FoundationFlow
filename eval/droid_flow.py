@@ -4,7 +4,8 @@
 """Dense scene flow on DROID-Flow, the real-robot benchmark built by data_tools/droid_flow.
 
 Every pair gives the model the left RGB of both frames, frozen-FoundationStereo depth of both
-frames, and the rectified intrinsics. Only pairs whose camera passes calibration QC are scored.
+frames, and the rectified intrinsics. Only pairs whose camera passes calibration QC are scored, after
+checking that the local build has the paper's pairs and QC verdicts.
 
 Regions (all on valid ground-truth pixels):
 - robot_moving: robot and wrist camera pixels moving at least MOVING_PX (the headline);
@@ -15,7 +16,7 @@ The 3D ground truth is rebuilt from the stored 2D flow, frame-1 depth and depth 
 projects pixel x at z1 (the robot model's depth on robot pixels, stereo depth on background), P2
 back-projects x + flow at z1 + dz.
 
-    python -m eval.droid_flow --version bench_v1 --out outputs/droid_flow.json
+    python -m eval.droid_flow --out outputs/droid_flow.json
 
 See docs/benchmarks/droid_flow.md.
 """
@@ -33,6 +34,7 @@ import torch
 
 from eval.model_adapter import (
     DATA_ROOT,
+    REPO_ROOT,
     add_model_arguments,
     decode_model_output,
     load_model_from_args,
@@ -45,6 +47,9 @@ HEAD_DEPTH_SCALE = 0.2
 MOVING_PX = 2.0
 REGIONS = ("robot_moving", "robot", "background")
 MODEL_NAME = "foundationflow"
+ROOT = DATA_ROOT / "droid_flow"
+VERSION = "bench"
+REFERENCE_QC = REPO_ROOT / "splits" / "droid_flow_qc.json"
 
 
 def sha256_file(path: Path) -> str:
@@ -53,6 +58,25 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def compare_with_reference(pairs: list[dict], reference_path: Path) -> int:
+    """Fail if the pairs or QC verdicts differ from the paper's build; return how many scored
+    pairs have other valid moving-robot pixel counts (expected from other MuJoCo/GPU builds)."""
+
+    def key(pair):
+        return pair["episode"], pair["camera"], pair["frame"], pair["gap"]
+
+    ours = {key(p): p for p in pairs}
+    theirs = {key(p): p for p in json.loads(reference_path.read_text())}
+    if set(ours) != set(theirs):
+        raise RuntimeError(f"DROID-Flow pairs differ from {reference_path}")
+    if any(ours[k]["qc_pass"] != theirs[k]["qc_pass"] for k in theirs):
+        raise RuntimeError(f"DROID-Flow QC verdicts differ from {reference_path}")
+    return sum(
+        ours[k]["valid_robot_moving"] != theirs[k]["valid_robot_moving"]
+        for k in theirs if theirs[k]["qc_pass"]
+    )
 
 
 def ground_truth(d: dict) -> dict:
@@ -116,30 +140,27 @@ def summary(acc, prefix):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--root", type=Path, default=DATA_ROOT / "droid_flow",
-                        help="DROID-Flow root holding <version>_qc.json and its cache")
-    parser.add_argument("--version", default="bench_v1", help="ground-truth version (<version>_qc.json)")
     add_model_arguments(parser)
-    parser.add_argument("--include-failed-qc", action="store_true",
-                        help="also score pairs whose camera fails QC")
-    parser.add_argument("--limit", type=int, default=0, help="score only the first N pairs")
     parser.add_argument("--out", default="")
     args = parser.parse_args()
 
-    qc_path = args.root / f"{args.version}_qc.json"
+    qc_path = ROOT / f"{VERSION}_qc.json"
     pairs = json.loads(qc_path.read_text())
-    scored = [p for p in pairs if p["qc_pass"] or args.include_failed_qc][: args.limit or None]
+    differing = compare_with_reference(pairs, REFERENCE_QC)
+    if differing:
+        print(f"[droid-flow] {differing} pairs have other valid pixel counts than the paper's "
+              "build; expect metrics within the tolerance in docs/evaluation.md", flush=True)
+    scored = [p for p in pairs if p["qc_pass"]]
     model, config = load_model_from_args(args)
     checkpoint = Path(args.checkpoint).expanduser().resolve()
     provenance = {MODEL_NAME: {
         "checkpoint": checkpoint.name,
         "checkpoint_sha256": sha256_file(checkpoint),
-        "camera_motion_fusion": not args.no_fusion,
     }}
 
     acc = collections.defaultdict(float)
     for index, pair in enumerate(scored):
-        d = dict(np.load(args.root / pair["file"]))
+        d = dict(np.load(ROOT / pair["file"]))
         gt = ground_truth(d)
         h, w = gt["flow2d"].shape[:2]
 
@@ -168,10 +189,11 @@ def main() -> None:
     scopes = ("all", *(f"g{g}" for g in gaps))
     result = {
         "benchmark": "droid_flow",
-        "version": args.version,
+        "version": VERSION,
         "qc_sha256": sha256_file(qc_path),
+        "pairs_differing_from_reference": differing,
         "pairs_total": len(pairs),
-        "pairs_scored": len(scored),
+        "pairs": len(scored),
         "episodes": len({p["episode"] for p in scored}),
         "labs": sorted({p["lab"] for p in scored}),
         "headline": "all_robot_moving",
@@ -186,7 +208,7 @@ def main() -> None:
           f"<1px {head.get('within_1px_pct', float('nan')):.1f}%")
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
+        Path(args.out).write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":

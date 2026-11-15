@@ -34,13 +34,15 @@ conda env create -f environment.yml
 conda activate foundationflow
 ```
 
-Or install into an existing environment with PyTorch ≥ 2.4: `pip install -e .`
+Without conda, install PyTorch ≥ 2.4 with CUDA, then `pip install -e ".[eval]"` (or
+`pip install -e .` for the model alone).
 
 **Optional: build the CUDA correlation kernel.** Without it, FoundationFlow falls back to a PyTorch
-implementation with the same output that is slower. Building needs the CUDA toolkit matching your
-PyTorch build:
+implementation with the same output that is slower.
+Building needs the CUDA toolkit matching your PyTorch build, plus `setuptools` and `ninja`:
 
 ```bash
+pip install setuptools ninja
 pip install --no-build-isolation ./foundationflow/model/motion/correlation_cuda
 ```
 
@@ -125,7 +127,8 @@ See [docs/evaluation.md](docs/evaluation.md) for the protocol.
 
 ## Evaluation
 
-The benchmark suite, its construction from public data, and the evaluation scripts are documented in
+The evaluation data is not redistributed; each benchmark is rebuilt from its public source. The
+benchmark suite, the rebuild steps, and the evaluation scripts are documented in
 [docs/evaluation.md](docs/evaluation.md), with one page per benchmark in
 [docs/benchmarks/](docs/benchmarks/). For example:
 

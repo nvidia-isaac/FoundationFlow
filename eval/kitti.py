@@ -37,19 +37,18 @@ from foundationflow.utils.image_ops import prepare_images_and_depths
 KITTI_DEPTH_SCALE = 0.1
 
 
-def kitti_dataset(root, disparity_root, frames="val", calibration="rect"):
-    """KITTI 2015 training frames selected by ``frames``: ``val`` (157-199), ``all``, or IDs."""
+def kitti_dataset():
+    """The 43 evaluated KITTI 2015 training frames, 157-199."""
 
-    dataset = KITTIEval(root=root, disparity_root=disparity_root, calibration=calibration)
-    if frames == "val":
-        wanted = set(kitti_frame_ids(KITTI_VAL_FRAMES))
-    elif frames == "all":
-        wanted = set(dataset.data_list)
-    else:
-        wanted = {f"{int(x):06d}" for x in frames.split(",")}
+    root = DATA_ROOT / "kitti_sf"
+    dataset = KITTIEval(root=root, disparity_root=root / "disp_fs")
+    wanted = set(kitti_frame_ids(KITTI_VAL_FRAMES))
     indices = [i for i, frame_id in enumerate(dataset.data_list) if frame_id in wanted]
-    if not indices:
-        raise RuntimeError(f"no KITTI frames selected by frames={frames!r} under {root}")
+    if len(indices) != len(wanted):
+        raise RuntimeError(
+            f"found {len(indices)} of the {len(wanted)} KITTI frames 157-199 under {root}; "
+            "see docs/benchmarks/kitti.md"
+        )
     return Subset(dataset, indices)
 
 
@@ -67,10 +66,10 @@ def _leaves_frame(flow, height, width):
 
 
 @torch.no_grad()
-def accumulate_kitti(model, dataset, iterations, *, workers=4, progress=None):
+def accumulate_kitti(model, dataset, iterations, *, progress=None):
     """Run KITTI SF; return accumulators for ``all``, ``out_of_frame`` and ``in_frame`` pixels."""
 
-    loader = DataLoader(dataset, batch_size=1, shuffle=False, num_workers=workers, drop_last=False)
+    loader = DataLoader(dataset, batch_size=1, shuffle=False, num_workers=4, drop_last=False)
     accumulators = {
         name: SceneFlowMetricAccumulator(thresholds=("kitti",))
         for name in ("all", "out_of_frame", "in_frame")
@@ -117,41 +116,14 @@ def accumulate_kitti(model, dataset, iterations, *, workers=4, progress=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     add_model_arguments(parser)
-    parser.add_argument(
-        "--root",
-        default=str(DATA_ROOT / "kitti_sf"),
-        help="KITTI Scene Flow 2015 root containing training/",
-    )
-    parser.add_argument(
-        "--disparity",
-        default=str(DATA_ROOT / "kitti_sf" / "disp_fs"),
-        help="input disparity directory with <id>_10.png and <id>_11.png (16-bit, disp * 256)",
-    )
-    parser.add_argument(
-        "--intrinsics",
-        choices=["rect", "k02"],
-        default="rect",
-        help="camera for depth from disparity: rectified P_rect_02 (default) or raw-sensor K_02",
-    )
-    parser.add_argument(
-        "--frames",
-        default="val",
-        help="val (frames 157-199, default), all, or comma-separated frame IDs",
-    )
-    parser.add_argument("--workers", type=int, default=4, help="data loader workers")
-    parser.add_argument("--out", "--json_out", dest="json_out", default=None, help="write JSON metrics here")
+    parser.add_argument("--out", default=None, help="write JSON metrics here")
     args = parser.parse_args()
 
     model, config = load_model_from_args(args)
     iterations = config["iterations"]
-    fusion = "no_fusion" if args.no_fusion else "camera_motion_fusion"
-    dataset = kitti_dataset(args.root, args.disparity, args.frames, args.intrinsics)
+    dataset = kitti_dataset()
     total = len(dataset)
-    print(
-        f"[kitti] checkpoint={args.checkpoint} {fusion} iters={iterations} frames={args.frames} "
-        f"intrinsics={args.intrinsics} disparity={args.disparity}",
-        flush=True,
-    )
+    print(f"[kitti] checkpoint={args.checkpoint} iters={iterations} frames=157-199", flush=True)
 
     def progress(sample_no, metrics):
         if sample_no % 10 == 0:
@@ -159,14 +131,12 @@ def main():
             print(f"  {sample_no}/{total} running SF={running['Sf']['kitti']:.3f}%", flush=True)
 
     started = time.monotonic()
-    accumulators = accumulate_kitti(
-        model, dataset, iterations, workers=args.workers, progress=progress
-    )
+    accumulators = accumulate_kitti(model, dataset, iterations, progress=progress)
     by_region = {name: acc.compute() for name, acc in accumulators.items()}
     seconds = time.monotonic() - started
 
     m = by_region["all"]
-    print(f"=== KITTI 2015 SF (training-{args.frames}, n={total}, pixel-weighted) ===")
+    print(f"=== KITTI 2015 SF (training 157-199, n={total}, pixel-weighted) ===")
     for k in ("D1", "D2", "Fl", "SF"):
         print(f"  {k}: {m['Sf' if k == 'SF' else k]['kitti']:.3f}%")
     for region in ("out_of_frame", "in_frame"):
@@ -176,13 +146,12 @@ def main():
             f"(Fl pixels {row['Fl']['pixels']})"
         )
 
-    if args.json_out:
-        os.makedirs(os.path.dirname(os.path.abspath(args.json_out)), exist_ok=True)
+    if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         payload = {
             "benchmark": "kitti_scene_flow_2015",
-            "split": args.frames,
-            "num_frames": total,
-            "config": fusion,
+            "split": "val",
+            "pairs": total,
             "iterations": iterations,
             "seconds": seconds,
             "metrics": {
@@ -197,10 +166,10 @@ def main():
                 for region in ("out_of_frame", "in_frame")
             },
         }
-        with open(args.json_out, "w") as handle:
+        with open(args.out, "w") as handle:
             json.dump(payload, handle, indent=2, sort_keys=True)
             handle.write("\n")
-        print(f"[kitti] wrote {args.json_out}")
+        print(f"[kitti] wrote {args.out}")
 
 
 if __name__ == "__main__":

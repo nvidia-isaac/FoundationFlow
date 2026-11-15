@@ -66,7 +66,6 @@ def main() -> None:
         default=DEFAULT_DEPTH_SCALE,
         help="model depth units per meter (see README: Depth scale)",
     )
-    parser.add_argument("--no_fusion", action="store_true", help="skip the camera-motion fusion")
     parser.add_argument("--out_dir", default=str(REPO_ROOT / "outputs" / "demo"))
     args = parser.parse_args()
 
@@ -86,7 +85,6 @@ def main() -> None:
         depth2,
         intrinsics,
         depth_scale=args.depth_scale,
-        camera_motion_fusion=False if args.no_fusion else None,
     )
     if model.device.type == "cuda":
         torch.cuda.synchronize()

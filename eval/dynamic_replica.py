@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
 
-"""Dynamic Replica scene flow on the valid split (``dr_sceneflow_valid_v1``).
+"""Dynamic Replica scene flow on the valid split (``splits/dynamic_replica.json``).
 
     python -m eval.dynamic_replica --out outputs/dynamic_replica.json
-    python -m eval.dynamic_replica --no-fusion --out outputs/dynamic_replica_raw.json
 
 The model receives the rendered metric depth of both frames and the native 720x1280
-frames. Ground truth and scored pixels come from the sparse cache built by
+frames. Inputs and ground truth are read from ``$FOUNDATIONFLOW_DATA/dynamic-replica-valid-slim``
+and the sparse cache in ``$FOUNDATIONFLOW_DATA/dynamic_replica``, both built by
 ``data_tools/dynamic_replica.py``; see docs/benchmarks/dynamic_replica.md.
 
 Each pair is scored per region (dynamic, static) and per GT motion stratum
@@ -45,6 +45,10 @@ DEPTH_INPUT_MULTIPLIER = 10.0
 HEAD_DEPTH_SCALE = 0.2
 STRATA = {"lt2px": (0.0, 2.0), "2to10px": (2.0, 10.0), "gt10px": (10.0, np.inf)}
 EPE3D_THRESHOLD_M = 0.01
+SPLIT = REPO_ROOT / "splits" / "dynamic_replica.json"
+SLIM_ROOT = DATA_ROOT / "dynamic-replica-valid-slim"
+CACHE_ROOT = DATA_ROOT / "dynamic_replica"
+MODEL_NAME = "foundationflow"
 
 
 def fill_depth_holes(depth: np.ndarray) -> np.ndarray:
@@ -105,38 +109,22 @@ def aggregate(rows: list[dict]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument(
-        "--split", default=str(REPO_ROOT / "splits" / "dr_sceneflow_valid_v1.json")
-    )
-    parser.add_argument(
-        "--slim-root",
-        default=str(DATA_ROOT / "dynamic-replica-valid-slim"),
-        help="left-camera trajectories and depths (data_tools.dynamic_replica slim)",
-    )
-    parser.add_argument(
-        "--cache-root",
-        default=str(DATA_ROOT / "dr_sceneflow_valid_v1"),
-        help="ground-truth cache (data_tools.dynamic_replica build)",
-    )
     add_model_arguments(parser)
-    parser.add_argument("--name", default="foundationflow", help="model key in the output JSON")
-    parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--out", default="")
     args = parser.parse_args()
 
-    split = json.loads(Path(args.split).read_text())
-    samples = split["samples"][: args.limit or None]
-    slim_root, cache_root = Path(args.slim_root), Path(args.cache_root)
-    annotations = left_annotations(slim_root)
+    split = json.loads(SPLIT.read_text())
+    samples = split["samples"]
+    annotations = left_annotations(SLIM_ROOT)
     model, config = load_model_from_args(args)
 
     rows = []
     seconds = 0.0
     for index, sample in enumerate(samples):
         frames = annotations[sample["sequence"]]
-        source = load_frame(slim_root, frames[sample["frame"]])
-        target = load_frame(slim_root, frames[sample["frame"] + sample["gap"]])
-        gt = load_ground_truth(cache_root / sample["gt"])
+        source = load_frame(SLIM_ROOT, frames[sample["frame"]])
+        target = load_frame(SLIM_ROOT, frames[sample["frame"] + sample["gap"]])
+        gt = load_ground_truth(CACHE_ROOT / sample["gt"])
         for region in ("static", "dynamic"):
             if int(gt[region].sum()) != sample[f"{region}_pixels"]:
                 raise RuntimeError(f"split drift at sample {index} ({region})")
@@ -171,17 +159,16 @@ def main() -> None:
         "split": split["name"],
         "pairs": len(samples),
         "models": {
-            args.name: {
+            MODEL_NAME: {
                 "checkpoint": args.checkpoint,
-                "config": "no_fusion" if args.no_fusion else "camera_motion_fusion",
                 "seconds_per_pair": seconds / len(samples),
                 "summary": aggregate(rows),
                 "pairs": rows,
             }
         },
     }
-    head = report["models"][args.name]["summary"].get("dynamic/all", {})
-    print(args.name, json.dumps({m: head.get(m) for m in ("epe3d", "epe2d")}))
+    head = report["models"][MODEL_NAME]["summary"].get("dynamic/all", {})
+    print(MODEL_NAME, json.dumps({m: head.get(m) for m in ("epe3d", "epe2d")}))
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(report, indent=1) + "\n")

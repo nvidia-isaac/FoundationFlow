@@ -122,7 +122,7 @@ def fit_rigid_motion(
         gradient = torch.einsum("bhwki,bhwk->bi", weighted, error)
         damping = 1e-4 * hessian.diagonal(dim1=-2, dim2=-1).mean(dim=-1).clamp_min(1e-6)
         hessian = hessian + damping.view(batch, 1, 1) * torch.eye(6, device=flow.device)
-        step = -torch.linalg.solve(hessian, gradient.unsqueeze(-1)).squeeze(-1)
+        step = -torch.linalg.solve_ex(hessian, gradient.unsqueeze(-1))[0].squeeze(-1)
         step = torch.where(enough[:, None] & torch.isfinite(step).all(dim=-1, keepdim=True), step, 0)
         update = _rotation(step[:, 3:])
         rotation = update @ rotation

@@ -3,10 +3,9 @@
 
 """Materialize the ADT-Flow benchmark pairs from raw Aria Digital Twin episodes.
 
-    python -m data_tools.adt_flow.precompute --split splits/adt_bench_v2.json \\
-        --adt-root data/adt_raw --out data/adt_bench_v3 --cache-name adt_bench_v3
+    python -m data_tools.adt_flow.precompute   # $FOUNDATIONFLOW_DATA/adt_raw -> adt_flow_unfiltered
 
-Every pair listed in the split is generated through ``ADTSequence`` and checked against
+Every pair listed in ``splits/adt_flow.json`` is generated through ``ADTSequence`` and checked against
 the timestamps and mask sizes recorded in the split, so a changed dataset or gate fails
 loudly instead of producing a different benchmark under the same name. The cache stores
 projective flow as ``(du, dv, 1/Z1 - 1/Z0)`` in the scaled depth space consumed by the
@@ -15,7 +14,6 @@ model. Run ``data_tools.adt_flow.filter_cache`` afterwards to apply the human-qu
 
 from __future__ import annotations
 
-import argparse
 from collections import Counter
 from datetime import datetime, timezone
 import hashlib
@@ -27,6 +25,7 @@ import subprocess
 
 import numpy as np
 
+from data_tools.adt_flow import DATA_ROOT, REPO_ROOT, SPLIT_PATH
 from data_tools.adt_flow.frames import (
     ADTSequence,
     VISIBILITY_ABS_TOL_M,
@@ -47,22 +46,7 @@ CACHE_FIELDS = (
 )
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--split", default="splits/adt_bench_v2.json")
-    parser.add_argument(
-        "--adt-root", required=True, help="directory holding one folder per ADT sequence"
-    )
-    parser.add_argument("--out", required=True)
-    parser.add_argument("--resume", action="store_true", help="keep already-written samples")
-    parser.add_argument(
-        "--cache-name",
-        help="artifact version written to the manifest; defaults to the split name",
-    )
-    return parser.parse_args()
-
-
-def resolve_sequences(adt_root: str, split: dict) -> list[str]:
+def resolve_sequences(adt_root: Path, split: dict) -> list[str]:
     sequences = [os.path.join(adt_root, episode) for episode in split["episodes"]]
     missing = [sequence for sequence in sequences if not os.path.isdir(sequence)]
     if missing:
@@ -142,7 +126,7 @@ def _write_sample(
 def _generator_commit() -> str:
     try:
         return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[2], text=True
+            ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True
         ).strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -155,16 +139,14 @@ def _projectaria_version() -> str:
         return "unknown"
 
 
-def precompute_exact_benchmark(
-    sequences: list[str], split: dict, args: argparse.Namespace
-) -> tuple[int, int]:
+def precompute_exact_benchmark(sequences: list[str], split: dict, out: Path) -> int:
     """Materialize the split's pairs without drawing a new subset."""
 
     samples_by_episode: dict[str, list[dict]] = {}
     for sample in split["samples"]:
         samples_by_episode.setdefault(sample["episode"], []).append(sample)
 
-    written = kept = 0
+    written = 0
     for sequence_path in sequences:
         tag = Path(sequence_path).name
         sequence = ADTSequence(sequence_path, res=int(split["res"]))
@@ -172,11 +154,7 @@ def precompute_exact_benchmark(
         for expected in samples_by_episode.get(tag, []):
             gap = int(expected["gap"])
             index = int(expected["idx"])
-            output = Path(args.out) / f"{tag}_g{gap}_{index:05d}.npz"
-            if args.resume and output.is_file():
-                kept += 1
-                episode_kept += 1
-                continue
+            output = out / f"{tag}_g{gap}_{index:05d}.npz"
             sample = sequence.sample(index, gap)
             if sample is None:
                 raise RuntimeError(f"benchmark sample failed its gates: {tag}[{index}] gap={gap}")
@@ -195,20 +173,18 @@ def precompute_exact_benchmark(
             # stays in `valid_human` as the secondary metric.
             _write_sample(output, sample, DEPTH_MUL, valid=sample["m_rig"])
             written += 1
-            kept += 1
             episode_kept += 1
         print(f"  {tag}: kept={episode_kept}", flush=True)
-    return written, kept
+    return written
 
 
-def write_cache_manifest(cache_root: str | os.PathLike[str], split_path: str) -> dict:
+def write_cache_manifest(cache_root: Path, split: dict) -> dict:
     """Count the written samples per episode and pin the split they came from."""
 
-    split = json.loads(Path(split_path).read_text())
     episodes = list(split["episodes"])
     counts = Counter()
     unknown = []
-    for sample in Path(cache_root).glob("*.npz"):
+    for sample in cache_root.glob("*.npz"):
         episode = next((e for e in episodes if sample.name.startswith(f"{e}_g")), None)
         if episode is None:
             unknown.append(sample.name)
@@ -226,7 +202,7 @@ def write_cache_manifest(cache_root: str | os.PathLike[str], split_path: str) ->
         "schema_version": 1,
         "name": f"{split['name']}_cache",
         "split_name": split["name"],
-        "split_sha256": hashlib.sha256(Path(split_path).read_bytes()).hexdigest(),
+        "split_sha256": hashlib.sha256(SPLIT_PATH.read_bytes()).hexdigest(),
         "episodes": episodes,
         "n_samples": total,
         "samples_per_episode": {episode: counts[episode] for episode in episodes},
@@ -234,17 +210,15 @@ def write_cache_manifest(cache_root: str | os.PathLike[str], split_path: str) ->
 
 
 def main() -> None:
-    args = parse_args()
-    split = json.loads(Path(args.split).read_text())
-    if "samples" not in split:
-        raise ValueError(f"{args.split} lists no samples; build one with build_split.py")
-    sequences = resolve_sequences(args.adt_root, split)
-    Path(args.out).mkdir(parents=True, exist_ok=True)
-    total_written, total_kept = precompute_exact_benchmark(sequences, split, args)
-    print(f"PRECOMPUTE_DONE kept={total_kept} written={total_written} -> {args.out}")
+    out = DATA_ROOT / "adt_flow_unfiltered"
+    split = json.loads(SPLIT_PATH.read_text())
+    sequences = resolve_sequences(DATA_ROOT / "adt_raw", split)
+    out.mkdir(parents=True, exist_ok=True)
+    written = precompute_exact_benchmark(sequences, split, out)
+    print(f"PRECOMPUTE_DONE written={written} -> {out}")
 
-    manifest = write_cache_manifest(args.out, args.split)
-    artifact_name = args.cache_name or split["name"]
+    manifest = write_cache_manifest(out, split)
+    artifact_name = out.name
     manifest["name"] = f"{artifact_name}_cache"
     manifest["artifact_name"] = artifact_name
     manifest["source_split_name"] = split["name"]
@@ -277,7 +251,7 @@ def main() -> None:
         "valid_mask": BENCHMARK_VALID_MASK,
         "sample_selection": "exact_split_samples",
     })
-    output = Path(args.out) / "manifest.json"
+    output = out / "manifest.json"
     temporary = output.with_suffix(".json.tmp")
     with open(temporary, "w") as handle:
         json.dump(manifest, handle, indent=2)

@@ -7,7 +7,7 @@
 
 The model receives the rendered metric depth of both frames, so no depth error enters
 and the score isolates the motion estimate. Reads the filtered benchmark cache
-(default ``$FOUNDATIONFLOW_DATA/adt_bench_v4``) built by ``data_tools/adt_flow``; see
+(``$FOUNDATIONFLOW_DATA/adt_flow``) built by ``data_tools/adt_flow``; see
 docs/benchmarks/adt_flow.md.
 
 RIGID IS THE HEADLINE: its GT is renderer-exact, from each object's own pose delta.
@@ -28,7 +28,6 @@ import argparse
 import collections
 import hashlib
 import json
-import os
 from pathlib import Path
 
 import numpy as np
@@ -49,6 +48,10 @@ warnings.filterwarnings("ignore")
 
 DEPTH_MUL = 10.0     # ADT is indoor 0.4-4 m; the model expects ~1-20 after the 0.2 scale
 DEPTH_SCALE = 0.2
+
+SPLIT_PATH = REPO_ROOT / "splits" / "adt_flow.json"
+# Pairs the paper's quality gate kept; a different projectaria_tools could change them silently.
+MEMBERSHIP_PATH = REPO_ROOT / "splits" / "adt_flow_membership.json"
 
 
 def aria_rgb_to_reader_tensor(image: np.ndarray) -> torch.Tensor:
@@ -82,7 +85,7 @@ def _cache_filename(sample):
     return f"{sample['episode']}_g{int(sample['gap'])}_{int(sample['idx']):05d}.npz"
 
 
-def _validate_benchmark_cache(cache_root, split_path, split):
+def _validate_benchmark_cache(cache_root, split):
     """Validate source-split provenance and return the retained sample membership."""
 
     root = Path(cache_root)
@@ -90,7 +93,7 @@ def _validate_benchmark_cache(cache_root, split_path, split):
     if not manifest_path.is_file():
         raise ValueError(f"ADT benchmark cache is missing provenance: {manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    split_sha256 = hashlib.sha256(Path(split_path).read_bytes()).hexdigest()
+    split_sha256 = hashlib.sha256(SPLIT_PATH.read_bytes()).hexdigest()
     expected = {
         "split_name": split["name"],
         "split_sha256": split_sha256,
@@ -183,6 +186,13 @@ def _validate_benchmark_cache(cache_root, split_path, split):
             "ADT benchmark cache membership mismatch "
             f"(missing={missing}, extra={extra})"
         )
+    if quality_filter is not None and split["name"] == "adt_flow":
+        reference = json.loads(MEMBERSHIP_PATH.read_text(encoding="utf-8"))
+        if sample_membership_sha256(expected_files) != reference["kept_membership_sha256"]:
+            raise ValueError(
+                f"the quality gate kept {len(expected_files)} pairs, the paper {reference['n_kept']}; "
+                f"compare human_quality_report.json with {MEMBERSHIP_PATH}"
+            )
     retained = [
         sample for sample in split["samples"] if _cache_filename(sample) in expected_files
     ]
@@ -287,86 +297,23 @@ def _load_cached_sample(cache_root, sample, resolution):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--split", default=str(REPO_ROOT / "splits" / "adt_bench_v2.json"))
-    ap.add_argument(
-        "--cache-root",
-        default=None,
-        help="filtered benchmark cache (default: $FOUNDATIONFLOW_DATA/adt_bench_v4)",
-    )
-    ap.add_argument(
-        "--adt-root",
-        default=None,
-        help="regenerate samples from raw ADT episodes instead of the cache "
-        "(diagnostics only; scores the unfiltered 630-pair split, not adt_bench_v4)",
-    )
     add_model_arguments(ap)
-    ap.add_argument("--name", default="foundationflow", help="model key in the output JSON")
-    ap.add_argument("--limit", type=int, default=0, help="debug: only N samples")
-    ap.add_argument("--allow_drift", action="store_true",
-                    help="downgrade split-integrity mismatches from fatal to a warning. "
-                         "Results produced this way are NOT benchmark numbers.")
     ap.add_argument("--out", default="", help="write JSON metrics here")
     a = ap.parse_args()
-    if a.adt_root and a.cache_root:
-        ap.error("--cache-root and --adt-root are mutually exclusive")
 
-    split = json.load(open(a.split))
-    if a.adt_root:
-        cache_root, samples = None, split["samples"]
-    else:
-        cache_root, samples = _validate_benchmark_cache(
-            a.cache_root or DATA_ROOT / "adt_bench_v4", a.split, split
-        )
-    benchmark_name = split["name"]
-    if cache_root is not None:
-        cache_manifest = json.loads(
-            (cache_root / "manifest.json").read_text(encoding="utf-8")
-        )
-        benchmark_name = cache_manifest.get("artifact_name", benchmark_name)
-    samples = samples[:a.limit] if a.limit else samples
+    split = json.loads(SPLIT_PATH.read_text(encoding="utf-8"))
+    cache_root, samples = _validate_benchmark_cache(DATA_ROOT / "adt_flow", split)
+    cache_manifest = json.loads((cache_root / "manifest.json").read_text(encoding="utf-8"))
+    benchmark_name = cache_manifest.get("artifact_name", split["name"])
 
     model, config = load_model_from_args(a)
-    split_suffix = (
-        f" (split={split['name']})" if benchmark_name != split["name"] else ""
-    )
-    print(f"[bench] {benchmark_name}{split_suffix}: {len(samples)} samples", flush=True)
+    print(f"[bench] {benchmark_name}: {len(samples)} samples", flush=True)
 
     # acc[gap][field], plus the "all" gap.
     acc = collections.defaultdict(lambda: collections.defaultdict(float))
-    seqs, done, drift = {}, 0, []
+    done = 0
     for smp in samples:
-        ep = smp["episode"]
-        if cache_root is not None:
-            s = _load_cached_sample(cache_root, smp, split["res"])
-        else:
-            from data_tools.adt_flow.frames import ADTSequence
-
-            if ep not in seqs:
-                seqs = {
-                    ep: ADTSequence(os.path.join(a.adt_root, ep), res=split["res"])
-                }  # one at a time
-            s = seqs[ep].sample(smp["idx"], smp["gap"])
-        # SPLIT INTEGRITY. A change in the ADT data or the gates would silently yield
-        # different pixels under the same benchmark name, so check that what came back is
-        # what the split recorded. A skipped sample is drift too: it changes the denominator.
-        if s is None:
-            drift.append(f"{ep}[{smp['idx']}] gap={smp['gap']}: sample no longer passes the gates")
-            continue
-        fields = [("rigid_px", int(s["m_rig"].sum()))]
-        if cache_root is None:
-            fields.extend(
-                (
-                    ("t0", s["t0"]),
-                    ("t1", s["t1"]),
-                    ("human_px", int(s["m_hum"].sum())),
-                )
-            )
-        for field, got in fields:
-            if field in smp and smp[field] != got:
-                drift.append(
-                    f"{ep}[{smp['idx']}] gap={smp['gap']}: {field} "
-                    f"{smp[field]} -> {got}"
-                )
+        s = _load_cached_sample(cache_root, smp, split["res"])
         # Zero (missing) depth would become 1/0 in the inverse-depth parametrisation.
         med = float(np.median(s["d0"][s["d0"] > 0]))
         d0 = np.where(s["d0"] > 0, s["d0"], med).astype(np.float32)
@@ -404,19 +351,6 @@ def main():
         if done % 50 == 0:
             print(f"  {done}/{len(samples)}", flush=True)
 
-    if drift:
-        head = "\n".join(f"    {d}" for d in drift[:12])
-        more = f"\n    ... and {len(drift) - 12} more" if len(drift) > 12 else ""
-        msg = (f"split integrity: {len(drift)} of {len(samples)} samples no longer match "
-               f"{split['name']}:\n{head}{more}\n"
-               f"  These numbers are NOT {split['name']}. Either the ADT data, the gates in "
-               f"data_tools/adt_flow/frames.py, or the split itself has changed.")
-        if not a.allow_drift:
-            raise SystemExit(f"\nFATAL {msg}")
-        print(f"\nWARNING {msg}", flush=True)
-    if done != len(samples):
-        print(f"\nWARNING scored {done} of {len(samples)} samples", flush=True)
-
     rows = {}
     print(
         f"\n=== {benchmark_name} | {done} samples | "
@@ -429,8 +363,6 @@ def main():
         hum = _summary(acc[g], "hum")
         if rig is None:
             continue
-        # The se3_only / residual_gain keys describe models with a separate SE(3) branch;
-        # FoundationFlow predicts flow directly, so they are always null.
         r = {
             "rigid_epe3d": rig["epe3d"],
             "rigid_epe2d": rig["epe2d"],
@@ -439,15 +371,6 @@ def main():
             "human_epe3d": hum["epe3d"] if hum else None,
             "human_epe2d": hum["epe2d"] if hum else None,
             "human_px": hum["pixels"] if hum else 0,
-            "se3_only_rigid_epe3d": None,
-            "se3_only_rigid_epe2d": None,
-            "se3_only_human_epe3d": None,
-            "se3_only_human_epe2d": None,
-            "residual_gain_rigid_epe3d": None,
-            "residual_gain_rigid_epe2d": None,
-            "residual_gain_human_epe3d": None,
-            "residual_gain_human_epe2d": None,
-            "has_residual": False,
         }
         rows[str(g)] = r
         nan = float("nan")
@@ -461,7 +384,7 @@ def main():
     if a.out:
         output = Path(a.out)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps({a.name: rows}, indent=1) + "\n", encoding="utf-8")
+        output.write_text(json.dumps({"pairs": done, "foundationflow": rows}, indent=1) + "\n", encoding="utf-8")
         print(f"\n  wrote {output}")
 
 

@@ -7,10 +7,10 @@ digital-twin fit. People move by the skinned mocap skeleton, which is pseudo gro
 (about 1.3 px of effective error), so the human region is a diagnostic only. FoundationFlow never
 trains on ADT, so this is an out-of-distribution benchmark.
 
-- 7 physical captures (`splits/adt_bench_v2.json`), 630 source pairs at gaps of 1, 3 and 6 frames
+- 7 physical captures (`splits/adt_flow.json`), 630 source pairs at gaps of 1, 3 and 6 frames
   (33, 100 and 200 ms), 512x512 pinhole frames.
 - A whole-sample quality gate on the human labels keeps **536 pairs** (194 / 175 / 167 per gap).
-  The resulting cache is `adt_bench_v4`.
+  The resulting cache is `adt_flow`.
 - Models receive the rendered metric depth of both frames.
 
 ## Ground truth and scored pixels
@@ -31,16 +31,17 @@ trains on ADT, so this is an out-of-distribution benchmark.
 
 ## Build
 
-Needs `projectaria_tools` (`pip install projectaria-tools==2.1.4`; the cache was built with 2.1.4)
-and `opencv-python`.
+Building needs `pip install -e ".[eval,adt]"`, which pins `projectaria-tools==2.1.4`. Its
+warnings are harmless.
 
 1. Request access on the [ADT page](https://www.projectaria.com/datasets/adt/) and save the
    download-URL file (`ADT_download_urls.json`). Download the seven benchmark sequences with the
-   four data groups the builder reads:
+   groups `main_vrs`, `main_groundtruth`, `segmentation` and `depth` (64.5 GB). The downloader
+   takes group indices; run it without `-d` to list them (`0 6 7 8` in 2.1.4).
 
    ```bash
    aria_dataset_downloader -c ADT_download_urls.json -o data/adt_raw \
-     -d main_vrs main_groundtruth segmentation depth \
+     -d 0 6 7 8 \
      -l Apartment_release_decoration_skeleton_seq132_M1292 \
         Apartment_release_golden_skeleton_seq100_10s_sample_M1292 \
         Apartment_release_meal_skeleton_seq132_M1292 \
@@ -54,26 +55,23 @@ and `opencv-python`.
    the split, so a different download or gate fails instead of building a different benchmark.
 
    ```bash
-   python -m data_tools.adt_flow.precompute --split splits/adt_bench_v2.json \
-     --adt-root data/adt_raw --out data/adt_bench_v3 --cache-name adt_bench_v3
+   python -m data_tools.adt_flow.precompute
    ```
 
 3. Apply the human-quality gate. It writes a new directory with the 536 retained pairs,
-   `human_quality_report.json` and a manifest that pins the retained membership.
+   `human_quality_report.json` and a manifest that pins the retained membership. The evaluation stops
+   if the retained pairs differ from `splits/adt_flow_membership.json` (536 kept, 94 rejected).
 
    ```bash
-   python -m data_tools.adt_flow.filter_cache --source data/adt_bench_v3 \
-     --out data/adt_bench_v4 --artifact-name adt_bench_v4
+   python -m data_tools.adt_flow.filter_cache
    ```
 
-`data_tools/adt_flow/build_split.py` documents how the pairs were drawn. Running it with
-`--source_split splits/adt_bench_v2.json` recomputes every pair's GT metadata, which checks a
-local download against the committed split.
+Both read the raw download from `$FOUNDATIONFLOW_DATA/adt_raw` and write next to it.
 
 Expected layout:
 
 ```
-data/adt_bench_v4/
+data/adt_flow/
   manifest.json
   human_quality_report.json
   <episode>_g<gap>_<frame:05d>.npz    # 536 files
@@ -85,8 +83,8 @@ data/adt_bench_v4/
 python -m eval.adt_flow --out outputs/adt_flow.json
 ```
 
-`--cache-root` overrides the default `$FOUNDATIONFLOW_DATA/adt_bench_v4`. The script refuses a
-cache whose manifest does not match the split hash, retained membership or per-sample mask sizes.
+The script reads `$FOUNDATIONFLOW_DATA/adt_flow` and refuses a cache whose manifest does not match the split hash, the committed retained membership or the
+per-sample mask sizes.
 
 ## Metrics
 

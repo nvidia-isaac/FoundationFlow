@@ -26,21 +26,20 @@ def kitti_frame_ids(frames):
     return [f"{frame:06d}" for frame in frames]
 
 
-def read_intrinsics(calib_file, calibration="rect"):
+def read_intrinsics(calib_file):
     """Left colour camera ``(fx, fy, cx, cy)`` of a KITTI scene-flow frame.
 
     The scene-flow images are rectified (1242x375, ``S_rect_02``), so their camera is
-    ``P_rect_02`` (``rect``). ``K_02`` (``k02``) belongs to the raw 1392x512 sensor: with it,
+    ``P_rect_02``. ``K_02`` in the same file belongs to the raw 1392x512 sensor: with it,
     depth from disparity is stretched by about 4/3 and offset laterally, so a static scene is
-    no longer rigid. ``k02`` is kept to compare with methods that use it (RAFT-3D, MS-RAFT-3D).
+    no longer rigid.
     """
 
-    key = {"rect": "P_rect_02:", "k02": "K_02:"}[calibration]
+    key = "P_rect_02:"
     with open(calib_file) as f:
         for row in csv.reader(f, delimiter=" "):
             if row[0] == key:
-                values = np.array(row[1:], dtype=np.float64)
-                matrix = values.reshape(3, 4)[:, :3] if values.size == 12 else values.reshape(3, 3)
+                matrix = np.array(row[1:], dtype=np.float64).reshape(3, 4)[:, :3]
                 return np.array([matrix[0, 0], matrix[1, 1], matrix[0, 2], matrix[1, 2]])
     raise ValueError(f"{key} not found in {calib_file}")
 
@@ -56,7 +55,7 @@ class KITTIEval(data.Dataset):
 
     crop = 80
 
-    def __init__(self, root, disparity_root, calibration="rect"):
+    def __init__(self, root, disparity_root):
         split_dir = osp.join(root, "training")
         self.data_list = [
             osp.basename(file)[:6] for file in sorted(glob(osp.join(split_dir, "image_2", "*10.png")))
@@ -80,7 +79,7 @@ class KITTIEval(data.Dataset):
             self.gt_d2_list.append(osp.join(split_dir, "disp_occ_1", f"{data_number}_10.png"))
             self.gt_fl_list.append(osp.join(split_dir, "flow_occ", f"{data_number}_10.png"))
 
-        self.intrinsics_list = [read_intrinsics(f, calibration) for f in self.calib_list]
+        self.intrinsics_list = [read_intrinsics(f) for f in self.calib_list]
 
     def __len__(self):
         return len(self.image1_list)

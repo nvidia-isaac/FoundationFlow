@@ -7,7 +7,7 @@ depth estimation. No FoundationFlow training source contains Dynamic Replica.
 
 - All 20 left-camera `valid` sequences, gaps of 1, 3 and 6 frames (30 fps). Ten source frames per
   sequence and gap, evenly spaced over frames 10..T-11-gap, with no selection by motion: **600
-  pairs** (`splits/dr_sceneflow_valid_v1.json`).
+  pairs** (`splits/dynamic_replica.json`).
 - Native 1280x720 frames; both frames' rendered depth is given to the model.
 
 ## Ground truth and scored pixels
@@ -40,17 +40,18 @@ CRC-32.
    directory.
 
    ```bash
-   python -m data_tools.dynamic_replica slim --out data/dynamic-replica-valid-slim
+   python -m data_tools.dynamic_replica slim
    ```
 
-2. Ground truth. This range-reads the instance-id maps and the gap-1 rendered flow, then writes
-   the sparse GT cache and a split file. The split should match
-   `splits/dr_sceneflow_valid_v1.json`.
+2. Ground truth (9.2 GB). This range-reads the instance-id maps and the gap-1 rendered flow, then
+   writes the sparse GT cache and a split file, which must be identical to the committed one:
 
    ```bash
-   python -m data_tools.dynamic_replica build \
-     --slim-root data/dynamic-replica-valid-slim --output data/dr_sceneflow_valid_v1
+   python -m data_tools.dynamic_replica build
+   cmp data/dynamic_replica/dynamic_replica.json splits/dynamic_replica.json
    ```
+
+Both steps read and write under `$FOUNDATIONFLOW_DATA` (default `data/`).
 
 Expected layout:
 
@@ -59,7 +60,8 @@ data/dynamic-replica-valid-slim/
   frame_annotations_valid.jgz
   <sequence>_left/trajectories/000000.pth ...    # 20 sequences x 300 frames
   <sequence>_left/depths/<sequence>_left_0000.geometric.png ...
-data/dr_sceneflow_valid_v1/
+data/dynamic_replica/
+  dynamic_replica.json                            # identical to splits/
   gt/<sequence>_<frame:04d>_g<gap>.npz            # 600 files
 ```
 
@@ -67,11 +69,11 @@ data/dr_sceneflow_valid_v1/
 
 ```bash
 python -m eval.dynamic_replica --out outputs/dynamic_replica.json
-python -m eval.dynamic_replica --no-fusion --out outputs/dynamic_replica_raw.json
 ```
 
-`--slim-root` and `--cache-root` override the defaults under `$FOUNDATIONFLOW_DATA`. The script
-checks each pair's static and dynamic pixel counts against the split.
+Options: `--checkpoint`, `--dinov3`, `--out`. Inputs and GT are read from the layout above under
+`$FOUNDATIONFLOW_DATA`. The script checks each pair's static and dynamic pixel counts against the
+split.
 
 ## Metrics
 
@@ -87,7 +89,4 @@ large characters do not dominate. Metrics: EPE3D (m), EPE2D (px), `px1` (share u
 
 | | dynamic EPE2D (px) | dynamic EPE3D (mm) | dynamic <1px (%) | static EPE3D (mm) |
 |---|---:|---:|---:|---:|
-| FoundationFlow (fusion, default) | 0.347 | 1.48 | 95.27 | 0.41 |
-| FoundationFlow `--no-fusion` | 0.347 | 1.47 | 95.27 | 0.41 |
-
-On this benchmark the fusion moves dynamic EPE3D by less than 0.01 mm and leaves EPE2D unchanged.
+| FoundationFlow | 0.347 | 1.48 | 95.27 | 0.41 |

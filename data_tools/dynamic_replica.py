@@ -28,9 +28,11 @@ Inputs come from ``dynamic-replica-valid-slim``: the left-camera ``trajectories/
 ``frame_annotations_valid.jgz``, byte-for-byte. ``slim`` downloads exactly those members;
 instance-id maps and rendered flow are range-read from the same archives by ``build``::
 
-    python -m data_tools.dynamic_replica slim --out data/dynamic-replica-valid-slim
-    python -m data_tools.dynamic_replica build --slim-root data/dynamic-replica-valid-slim \\
-        --output data/dr_sceneflow_valid_v1
+    python -m data_tools.dynamic_replica slim
+    python -m data_tools.dynamic_replica build
+
+Both default to ``$FOUNDATIONFLOW_DATA/dynamic-replica-valid-slim`` and
+``$FOUNDATIONFLOW_DATA/dynamic_replica``, where the evaluation reads them.
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -55,6 +58,10 @@ from PIL import Image
 
 from data_tools.split_files import split_json
 
+# Benchmarks live under $FOUNDATIONFLOW_DATA (default: <repo>/data).
+DATA_ROOT = Path(os.environ.get("FOUNDATIONFLOW_DATA", Path(__file__).resolve().parents[1] / "data"))
+DEFAULT_SLIM_ROOT = DATA_ROOT / "dynamic-replica-valid-slim"
+DEFAULT_OUTPUT = DATA_ROOT / "dynamic_replica"
 ARCHIVE_URL = "https://dl.fbaipublicfiles.com/dynamic_replica_v2/valid/valid_{:03d}.zip"
 VALID_ARCHIVES = range(1, 6)
 ANNOTATION_ARCHIVE = 0
@@ -373,8 +380,8 @@ def load_ground_truth(path: Path) -> dict:
     }
 
 
-def build(slim_root: Path, output: Path, split_path: Path) -> None:
-    """Fetch instance maps and gap-1 flows, build ground truth, write the split."""
+def build(slim_root: Path, output: Path) -> None:
+    """Fetch instance maps and gap-1 flows, build ground truth, write the split into ``output``."""
 
     annotations = left_annotations(slim_root)
     archives = [RemoteArchive(index) for index in VALID_ARCHIVES]
@@ -417,7 +424,7 @@ def build(slim_root: Path, output: Path, split_path: Path) -> None:
             samples.append(sample)
             print(json.dumps(sample), flush=True)
     split = {
-        "name": "dr_sceneflow_valid_v1",
+        "name": "dynamic_replica",
         "source": {
             "dataset": "Dynamic Replica valid (left camera)",
             "license": "CC BY-NC 4.0",
@@ -435,10 +442,10 @@ def build(slim_root: Path, output: Path, split_path: Path) -> None:
         ),
         "samples": samples,
     }
-    split_path.write_text(split_json(split))
+    (output / "dynamic_replica.json").write_text(split_json(split))
 
 
-def slim(output: Path, *, workers: int = 16) -> None:
+def slim(output: Path) -> None:
     """Download the members ``build`` and the evaluation read, and nothing else.
 
     Keeps ``frame_annotations_valid.jgz`` and every left-camera ``trajectories/`` and
@@ -449,7 +456,7 @@ def slim(output: Path, *, workers: int = 16) -> None:
     annotation = RemoteArchive(ANNOTATION_ARCHIVE, workers=1)
     (output / ANNOTATION_NAME).write_bytes(annotation.read_many([ANNOTATION_NAME])[0])
     for index in VALID_ARCHIVES:
-        archive = RemoteArchive(index, workers=workers)
+        archive = RemoteArchive(index)
         names = sorted(
             name for name in archive.names
             if not name.endswith("/")
@@ -473,28 +480,12 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="Build the Dynamic Replica scene-flow benchmark.")
     commands = parser.add_subparsers(dest="command", required=True)
-    slim_parser = commands.add_parser("slim", help="download the left-camera inputs")
-    slim_parser.add_argument("--out", type=Path, required=True)
-    slim_parser.add_argument("--workers", type=int, default=16)
-    build_parser = commands.add_parser("build", help="write ground truth and the split")
-    build_parser.add_argument("--slim-root", type=Path, required=True)
-    build_parser.add_argument("--output", type=Path, required=True)
-    build_parser.add_argument(
-        "--split",
-        type=Path,
-        help="split file to write (default: <output>/dr_sceneflow_valid_v1.json); "
-        "compare it with splits/dr_sceneflow_valid_v1.json",
-    )
-    args = parser.parse_args()
-    if args.command == "slim":
-        slim(args.out, workers=args.workers)
+    commands.add_parser("slim", help="download the left-camera inputs")
+    commands.add_parser("build", help="write the ground truth and dynamic_replica.json")
+    if parser.parse_args().command == "slim":
+        slim(DEFAULT_SLIM_ROOT)
     else:
-        build(
-            args.slim_root,
-            args.output,
-            args.split or args.output / "dr_sceneflow_valid_v1.json",
-        )
-
+        build(DEFAULT_SLIM_ROOT, DEFAULT_OUTPUT)
 
 if __name__ == "__main__":
     main()

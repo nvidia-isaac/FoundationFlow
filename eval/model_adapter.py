@@ -22,7 +22,7 @@ from foundationflow.model import DenseProjectiveFlow, load_foundationflow_model
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CHECKPOINT = REPO_ROOT / "checkpoints" / "foundationflow" / "foundationflow_v1.pth"
-# Benchmarks live under $FOUNDATIONFLOW_DATA (default: <repo>/data). See docs/benchmarks.md.
+# Benchmarks live under $FOUNDATIONFLOW_DATA (default: <repo>/data). See docs/evaluation.md.
 DATA_ROOT = Path(os.environ.get("FOUNDATIONFLOW_DATA", REPO_ROOT / "data"))
 
 
@@ -44,38 +44,12 @@ def add_model_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--dinov3", default=None, help="DINOv3 ViT-L/16 weights (default: checkpoints/dinov3/)"
     )
-    parser.add_argument(
-        "--no-fusion",
-        action="store_true",
-        help="report the raw network, without the camera-motion fusion",
-    )
-
-
-def load_eval_model(
-    checkpoint: str | os.PathLike = DEFAULT_CHECKPOINT,
-    *,
-    dinov3: str | os.PathLike | None = None,
-    camera_motion_fusion: bool = True,
-    device: str = "cuda",
-):
-    """Return ``(model.eval(), config)`` with the fusion switched on or off."""
-
-    model, config = load_foundationflow_model(checkpoint, device=device, dinov3_ckpt=dinov3)
-    if not camera_motion_fusion:
-        config["camera_motion_fusion_postprocess"] = None
-        model.motion_head.config = config
-    return model, config
 
 
 def load_model_from_args(args: argparse.Namespace, device: str = "cuda"):
-    """``load_eval_model`` for the options added by ``add_model_arguments``."""
+    """``(model, config)`` for the options added by ``add_model_arguments``."""
 
-    return load_eval_model(
-        args.checkpoint,
-        dinov3=args.dinov3,
-        camera_motion_fusion=not args.no_fusion,
-        device=device,
-    )
+    return load_foundationflow_model(args.checkpoint, device=device, dinov3_ckpt=args.dinov3)
 
 
 def decode_model_output(
@@ -93,6 +67,5 @@ __all__ = [
     "ProjectivePrediction",
     "add_model_arguments",
     "decode_model_output",
-    "load_eval_model",
     "load_model_from_args",
 ]

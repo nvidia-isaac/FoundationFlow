@@ -1,5 +1,5 @@
 {
- "name": "adt_bench_v2",
+ "name": "adt_flow",
  "created_utc": "2026-08-24T22:50:46Z",
  "res": 512,
  "gaps": [1, 3, 6],
@@ -9,12 +9,11 @@
  "total_rigid_px": 138715637,
  "total_human_px": 4882849,
  "headline_metric": "rigid EPE2D / EPE3D",
- "human_metric_status": "SECONDARY, not the headline. Human GT is joint-blend-skinning pseudo-GT with ~1.3 px of effective flow error, measured by photometric consistency (eval/adt_validate_pseudogt.py). Since it is the same GT for every model, RANKING IS PRESERVED; what is lost is resolution (models within ~1 px are not separable) and absolute accuracy (values are inflated upper bounds). It WOULD be invalid for a model trained on ADT pseudo-GT, which would learn the skinning bias. Rigid GT is renderer-exact.",
+ "human_metric_status": "SECONDARY, not the headline. Human GT is joint-blend-skinning pseudo-GT with ~1.3 px of effective flow error, measured by photometric consistency. Since it is the same GT for every model, RANKING IS PRESERVED; what is lost is resolution (models within ~1 px are not separable) and absolute accuracy (values are inflated upper bounds). It WOULD be invalid for a model trained on ADT pseudo-GT, which would learn the skinning bias. Rigid GT is renderer-exact.",
  "gates": {"time_alignment_ns": 5000000, "min_rigid_px": 50000, "visibility": "same_instance_target_depth_v2"},
  "cache_schema_version": 2,
  "cache_valid_mask": "rigid_same_instance_target_depth_v2",
  "pair_selection_sha256": "476b65dcd36b192c4e39930fcd018c54c542c6d13c7a345531d75da2e5fab623",
- "source_benchmark": "adt_bench_v1",
  "samples": [
   {"episode":"Apartment_release_decoration_skeleton_seq132_M1292","idx":315,"gap":1,"t0":268002917352625,"t1":268002950669175,"rigid_px":246166,"human_px":0},
   {"episode":"Apartment_release_decoration_skeleton_seq132_M1292","idx":355,"gap":1,"t0":268004250467087,"t1":268004283794425,"rigid_px":244937,"human_px":0},

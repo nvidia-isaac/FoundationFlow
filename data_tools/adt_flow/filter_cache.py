@@ -3,13 +3,11 @@
 
 """Apply the ADT human-quality gate to a built benchmark cache.
 
-    python -m data_tools.adt_flow.filter_cache --source data/adt_bench_v3 \\
-        --out data/adt_bench_v4 --artifact-name adt_bench_v4
+    python -m data_tools.adt_flow.filter_cache   # $FOUNDATIONFLOW_DATA/adt_flow_unfiltered -> adt_flow
 """
 
 from __future__ import annotations
 
-import argparse
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 import hashlib
@@ -22,6 +20,7 @@ from typing import Any
 
 import numpy as np
 
+from data_tools.adt_flow import DATA_ROOT
 from data_tools.adt_flow.quality import (
     assess_human_quality,
     human_quality_filter_metadata,
@@ -85,17 +84,12 @@ def filter_one(paths: tuple[str, str]) -> dict[str, Any]:
     }
 
 
-def filter_cache(
-    source: Path,
-    output: Path,
-    artifact_name: str,
-    *,
-    workers: int,
-) -> dict[str, Any]:
+def filter_cache(source: Path, output: Path) -> dict[str, Any]:
     """Filter a cache into a new atomically published local directory."""
 
     source = source.resolve()
     output = output.resolve()
+    artifact_name = output.name
     manifest_path = source / "manifest.json"
     if not manifest_path.is_file():
         raise ValueError(f"source manifest is missing: {manifest_path}")
@@ -115,7 +109,7 @@ def filter_cache(
     work = [(str(path), str(incoming / path.name)) for path in files]
     decisions = []
     try:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
+        with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
             for index, decision in enumerate(
                 pool.map(filter_one, work, chunksize=8), start=1
             ):
@@ -201,15 +195,7 @@ def filter_cache(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--source", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--artifact-name", required=True)
-    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
-    args = parser.parse_args()
-    if args.workers < 1:
-        parser.error("--workers must be positive")
-    filter_cache(args.source, args.out, args.artifact_name, workers=args.workers)
+    filter_cache(DATA_ROOT / "adt_flow_unfiltered", DATA_ROOT / "adt_flow")
 
 
 if __name__ == "__main__":

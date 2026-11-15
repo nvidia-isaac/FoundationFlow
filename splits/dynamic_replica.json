@@ -1,5 +1,5 @@
 {
- "name": "dr_sceneflow_valid_v1",
+ "name": "dynamic_replica",
  "source": {
   "dataset": "Dynamic Replica valid (left camera)",
   "license": "CC BY-NC 4.0",

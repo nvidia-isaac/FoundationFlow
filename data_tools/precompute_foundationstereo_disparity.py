@@ -27,6 +27,7 @@ hierarchical inference, fp16 autocast, inputs padded to a multiple of 32.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 
@@ -36,6 +37,7 @@ import torch
 from PIL import Image
 
 from data_tools.io import flow as flow_IO
+from data_tools.readers.spring import SPRING_SPLIT
 from data_tools.trusted_checkpoint import load_foundationstereo_checkpoint
 
 DATA_ROOT = os.environ.get(
@@ -46,14 +48,14 @@ DATA_ROOT = os.environ.get(
 class FoundationStereo:
     """Frozen FoundationStereo from an external checkout: RGB uint8 pair -> disparity in pixels."""
 
-    def __init__(self, checkout, checkpoint=None, valid_iters=32, device="cuda"):
+    def __init__(self, checkout, valid_iters=32, device="cuda"):
         from omegaconf import OmegaConf
 
         sys.path.insert(0, os.path.abspath(checkout))
         from core.foundation_stereo import FoundationStereo as Network
         from core.utils.utils import InputPadder
 
-        checkpoint = checkpoint or os.path.join(
+        checkpoint = os.path.join(
             checkout, "pretrained_models", "23-51-11", "model_best_bp2.pth"
         )
         cfg = OmegaConf.load(os.path.join(os.path.dirname(checkpoint), "cfg.yaml"))
@@ -117,27 +119,19 @@ def run_kitti(stereo, root, out_dir):
             print(f"  {done}/{2 * len(ids)}", flush=True)
 
 
-def spring_frames(root, max_samples_per_scene=10, scenes=None):
+def spring_frames():
     """``{scene: frames}`` whose disparity the Spring evaluation reads (frame and frame + 1)."""
 
-    from data_tools.readers.spring import SPRING_VAL_SCENES, SpringSceneFlowDataset
-
-    dataset = SpringSceneFlowDataset(
-        root,
-        use_estimated_disp=False,
-        max_samples_per_scene=max_samples_per_scene,
-        scenes=list(SPRING_VAL_SCENES) if scenes is None else scenes,
-    )
     need = {}
-    for frame, scene, _cam, _direction, _ in dataset.data_list:
-        need.setdefault(scene, set()).update({frame, frame + 1})
+    for sample in json.loads(SPRING_SPLIT.read_text())["samples"]:
+        need.setdefault(sample["scene"], set()).update({sample["frame"], sample["frame"] + 1})
     return need
 
 
-def run_spring(stereo, root, out_root, scale=0.5, max_samples_per_scene=10, scenes=None):
+def run_spring(stereo, root, out_root, scale=0.5):
     """Left-camera disparity at ``scale`` resolution, resized back to 1920x1080."""
 
-    need = spring_frames(root, max_samples_per_scene, scenes)
+    need = spring_frames()
     total = sum(len(frames) for frames in need.values())
     print(f"Spring: {total} disparities across {len(need)} scenes (scale={scale}) -> {out_root}")
     done = 0
@@ -168,34 +162,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("benchmark", choices=["kitti", "spring"])
     parser.add_argument("--foundationstereo", required=True, help="FoundationStereo checkout")
-    parser.add_argument(
-        "--checkpoint",
-        default=None,
-        help="default: <checkout>/pretrained_models/23-51-11/model_best_bp2.pth (cfg.yaml alongside)",
-    )
-    parser.add_argument("--root", default=None, help="benchmark root (default: data/kitti_sf or data/spring)")
-    parser.add_argument(
-        "--out", default=None, help="output (default: data/kitti_sf/disp_fs or data/spring_fs_disp)"
-    )
-    parser.add_argument("--scale", type=float, default=0.5, help="Spring inference scale")
-    parser.add_argument(
-        "--scenes", default=None, help="Spring: comma-separated scenes (default: the 9 eval scenes)"
-    )
     args = parser.parse_args()
 
-    stereo = FoundationStereo(args.foundationstereo, args.checkpoint)
+    stereo = FoundationStereo(args.foundationstereo)
     if args.benchmark == "kitti":
-        root = args.root or os.path.join(DATA_ROOT, "kitti_sf")
-        run_kitti(stereo, root, args.out or os.path.join(root, "disp_fs"))
+        root = os.path.join(DATA_ROOT, "kitti_sf")
+        run_kitti(stereo, root, os.path.join(root, "disp_fs"))
     else:
-        scenes = None if args.scenes is None else [int(s) for s in args.scenes.split(",")]
-        run_spring(
-            stereo,
-            args.root or os.path.join(DATA_ROOT, "spring"),
-            args.out or os.path.join(DATA_ROOT, "spring_fs_disp"),
-            scale=args.scale,
-            scenes=scenes,
-        )
+        run_spring(stereo, os.path.join(DATA_ROOT, "spring"), os.path.join(DATA_ROOT, "spring_fs_disp"))
 
 
 if __name__ == "__main__":

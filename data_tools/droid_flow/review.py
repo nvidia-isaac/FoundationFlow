@@ -13,7 +13,7 @@ at x + flow reproduces frame 1 on robot pixels, so its error drops well below th
 no motion. Adds warp_err_gt, warp_err_zero, warp_ratio and sheet to every pair of
 <version>_qc.json, so it is part of building a version.
 
-    python -m data_tools.droid_flow.review --version bench_v1
+    python -m data_tools.droid_flow.review --version bench
 """
 import argparse
 import html
@@ -154,21 +154,20 @@ def write_index(review, qcs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--out', type=Path, default=DEFAULT_ROOT)
     parser.add_argument('--version', required=True, help='which <version>_qc.json to review')
     args = parser.parse_args()
-    qcs = json.loads((args.out / f'{args.version}_qc.json').read_text())
-    review = args.out / f'{args.version}_review'
+    qcs = json.loads((DEFAULT_ROOT / f'{args.version}_qc.json').read_text())
+    review = DEFAULT_ROOT / f'{args.version}_review'
     review.mkdir(exist_ok=True)
     for qc in qcs:
-        d = dict(np.load(args.out / qc['file']))
+        d = dict(np.load(DEFAULT_ROOT / qc['file']))
         img, med_gt, med_zero = sheet(d, qc)
         qc['warp_err_gt'], qc['warp_err_zero'] = med_gt, med_zero
         qc['warp_ratio'] = med_gt / med_zero if med_gt is not None and med_zero else None
         name = f"{qc['episode']}_{qc['camera']}_{qc['frame']:05d}_g{qc['gap']}.jpg"
         cv2.imwrite(str(review / name), img[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])
         qc['sheet'] = f'{args.version}_review/{name}'
-    (args.out / f'{args.version}_qc.json').write_text(json.dumps(qcs, indent=1))
+    (DEFAULT_ROOT / f'{args.version}_qc.json').write_text(json.dumps(qcs, indent=1))
     write_index(review, qcs)
     print(f"{'episode':26} {'camera':9} {'t':>4} {'g':>2} {'robot':>7} {'valid':>7} {'moving':>7} {'res mm':>6} {'in tol':>6} {'warp GT':>7} {'zero':>5} {'ratio':>5} pass")
     for q in qcs:

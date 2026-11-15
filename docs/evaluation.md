@@ -23,6 +23,26 @@ KITTI and Spring are scored on training frames, because their test servers do no
 protocol. The Spring numbers use the training split, left camera, forward flow, and estimated
 disparity, so they are not comparable to the Spring leaderboard.
 
+## Rebuilding the benchmarks
+
+The evaluation data is not redistributed. Each benchmark is rebuilt from its public source with
+`data_tools/`, following its page; the files in `splits/` pin what is scored, and an evaluation
+stops if the rebuilt data differs. Run everything from the repository root after
+`pip install -e ".[eval]"`. Our rebuild on one RTX 6000 Ada:
+
+| Benchmark | Download | Build + eval | External tools |
+|---|---:|---|---|
+| [KITTI](benchmarks/kitti.md) | 1.7 GB | minutes | FoundationStereo |
+| [Spring](benchmarks/spring.md) | 95 GB | 20 min | FoundationStereo |
+| [ADT-Flow](benchmarks/adt_flow.md) | 65 GB | 3 + 9 min | `projectaria_tools` |
+| [Dynamic Replica](benchmarks/dynamic_replica.md) | 26 GB | 20 + 33 min | none |
+| [Panoptic Studio](benchmarks/panoptic_studio.md) | 0.6 GB | 7 h MegaSaM + 11 min | TAPIP3D (MegaSaM) |
+| [DROID-Flow](benchmarks/droid_flow.md) | 1.9 GB | 55 + 23 min | FoundationStereo, SAM 2.1, MuJoCo |
+
+Input depth is recomputed (FoundationStereo in fp16, MegaSaM without a fixed seed), so the numbers
+can move slightly; see the tolerances below. TAPVid-3D annotations must be release rc5 and MuJoCo
+must be 3.16.0, as the benchmark pages describe.
+
 ## Data layout
 
 Benchmarks are read from `$FOUNDATIONFLOW_DATA` (default `data/` in the repository):
@@ -32,10 +52,10 @@ data/
 ├── kitti_sf/                     # KITTI 2015 scene flow, with disp_fs/ (FoundationStereo disparity)
 ├── spring/                       # Spring train split
 ├── spring_fs_disp/               # FoundationStereo disparity for Spring
-├── adt_bench_v4/                 # ADT-Flow
+├── adt_flow/                     # ADT-Flow
 ├── dynamic-replica-valid-slim/   # the Dynamic Replica files the benchmark reads
-├── dr_sceneflow_valid_v1/        # Dynamic Replica scene-flow ground truth
-├── pstudio_flow_v1/              # Panoptic Studio (TAPVid-3D) with MegaSaM depth
+├── dynamic_replica/              # Dynamic Replica scene-flow ground truth
+├── panoptic_studio/              # Panoptic Studio (TAPVid-3D rc5) with MegaSaM depth
 └── droid_flow/                   # DROID-Flow
 ```
 
@@ -47,33 +67,31 @@ With the checkpoints in `checkpoints/` and the benchmarks in `data/`:
 python scripts/reproduce_paper.py --out_dir outputs/paper
 ```
 
-This runs all six evaluations with the released checkpoint and compares each number with the
-zero-shot FoundationFlow row of the paper's main table:
+This runs all six evaluations and compares them with the zero-shot FoundationFlow row of the
+paper's main table:
 
-| Benchmark | Metrics | Paper |
-|---|---|---|
-| KITTI | D2 / Fl / SF (%) | 3.87 / 4.23 / 5.51 |
-| Spring | D2 / Fl / SF (%) | 9.97 / 7.28 / 13.71 |
-| ADT-Flow | EPE2D (px) / EPE3D (mm) / <1 px (%) | 0.760 / 5.77 / 83.54 |
-| Dynamic Replica | EPE2D (px) / EPE3D (mm) / <1 px (%) | 0.347 / 1.48 / 95.27 |
-| Panoptic Studio | EPE2D (px) / EPE3D (mm) / <1 px (%) | 1.148 / 24.36 / 71.75 |
-| DROID-Flow | EPE2D (px) / EPE3D (mm) / <1 px (%) | 2.611 / 3.26 / 42.04 |
+| Benchmark | Pairs | Metrics | Paper | Tolerance |
+|---|---:|---|---|---|
+| KITTI | 43 | D2 / Fl / SF (%) | 3.87 / 4.23 / 5.51 | ±0.03 |
+| Spring | 90 | D2 / Fl / SF (%) | 9.97 / 7.28 / 13.71 | ±0.02 |
+| ADT-Flow | 536 | EPE2D (px) / EPE3D (mm) / <1 px (%) | 0.760 / 5.77 / 83.54 | ±0.002 / 0.02 / 0.05 |
+| Dynamic Replica | 600 | EPE2D (px) / EPE3D (mm) / <1 px (%) | 0.347 / 1.48 / 95.27 | ±0.002 / 0.02 / 0.05 |
+| Panoptic Studio | 1,590 | EPE2D (px) / EPE3D (mm) / <1 px (%) | 1.148 / 24.36 / 71.75 | ±0.03 / 2.0 / 0.5 |
+| DROID-Flow | 355 | EPE2D (px) / EPE3D (mm) / <1 px (%) | 2.611 / 3.26 / 42.04 | ±0.01 / 0.02 / 0.1 |
 
-The numbers are reproduced exactly with the input depth and benchmark data used in the paper.
-Regenerating input depth with a different GPU, driver, or library version can move them slightly
-(see [kitti.md](benchmarks/kitti.md)).
+Each number is reported as `exact`, `within` the tolerance, or `DIFF`. The tolerances are the
+spread we measured when rebuilding the benchmarks on another machine.
 
 ## Single benchmarks
 
-Each benchmark is one module that takes `--checkpoint`, `--dinov3`, `--no-fusion` (report the raw
-network without the camera-motion fusion), and `--out` (JSON results):
+Each benchmark is one module that takes `--checkpoint`, `--dinov3` and `--out` (JSON results):
 
 ```bash
 python -m eval.kitti
 python -m eval.spring
 python -m eval.adt_flow
 python -m eval.dynamic_replica
-python -m eval.panoptic_studio eval
+python -m eval.panoptic_studio
 python -m eval.droid_flow
 ```
 

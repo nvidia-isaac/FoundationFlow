@@ -15,7 +15,7 @@ Two passes: the first picks pairs and runs FoundationStereo (stereo.py, external
 second (--rebuild) recomputes the ground truth of those pairs with SAM2 wrist masks
 (segment_wrist.py). See docs/benchmarks/droid_flow.md.
 
-    python -m data_tools.droid_flow.build --episodes bench_episodes.json --version bench_pairs \
+    python -m data_tools.droid_flow.build --version bench_pairs \
         --foundation-stereo <FoundationStereo checkout> --fs-checkpoint <23-51-11/model_best_bp2.pth>
 """
 import argparse
@@ -29,13 +29,18 @@ import numpy as np
 import open3d as o3d
 from scipy.spatial.transform import Rotation
 
-from data_tools.droid_flow import DEFAULT_ROOT
+from data_tools.droid_flow import DEFAULT_ROOT, EPISODES
 from data_tools.droid_flow.robot import Robot
 from data_tools.droid_flow.timing import Timeline
 
 # 67, 200 and 400 ms at 15 Hz: small, medium and large displacements.
 GAPS = (1, 3, 6)
 NMS = 15
+# Per camera and gap: one pair, drawn from at most CANDIDATES start frames that pass the motion
+# prefilter and get stereo depth, with a fixed sampling seed.
+PAIRS_PER_GAP = 1
+CANDIDATES = 6
+SEED = 0
 DEPTH_ABS_M, DEPTH_REL = 0.02, 0.02
 PHOTO_TOL = 12.0
 MIN_ROBOT_PIXELS = 3000
@@ -310,7 +315,7 @@ def build_pair(render, geometry, rgb, depth, measured=None):
         'valid_robot': int((valid & robot_a).sum()),
         'valid_background': int((valid & ~robot_a).sum()),
         'valid_robot_moving': int((valid & robot_a & (np.linalg.norm(flow, axis=-1) > MOVING_PX)).sum()),
-        'valid_object_moving': 0,  # bench_v1 labels no held objects; the field keeps its QC schema
+        'valid_object_moving': 0,  # the benchmark labels no held objects; the field keeps its QC schema
         'robot_flow_max_px': float(np.abs(flow[robot_a]).max()) if robot_a.any() else 0.0,
         'reasons': {k: int(((reasons & bit) > 0).sum()) for k, bit in REASONS.items()},
     }
@@ -324,8 +329,8 @@ def wrist_offset(traj):
     return traj['observation/camera_extrinsics/' + keys[0]][0] if keys else None
 
 
-def episode_robot(traj, robot_dir):
-    return Robot(gripper_yaw=GRIPPER_YAW, wrist_camera=wrist_offset(traj), robot_dir=robot_dir)
+def episode_robot(traj):
+    return Robot(gripper_yaw=GRIPPER_YAW, wrist_camera=wrist_offset(traj))
 
 
 def rebuild(args):
@@ -333,22 +338,22 @@ def rebuild(args):
     def merged(kind):
         out = {}
         for source in args.source:
-            with np.load(args.out / f'{source}_{kind}.npz') as f:
+            with np.load(DEFAULT_ROOT / f'{source}_{kind}.npz') as f:
                 out.update({k: f[k] for k in f.files})
         return out
 
     masks = merged('wrist_masks') if args.wrist_masks else None
-    qcs = [q for source in args.source for q in json.loads((args.out / f'{source}_qc.json').read_text())]
-    episodes = {e['episode']: e for e in json.loads((args.out / args.episodes).read_text())}
-    out_root = args.out / args.version
+    qcs = [q for source in args.source for q in json.loads((DEFAULT_ROOT / f'{source}_qc.json').read_text())]
+    episodes = {e['episode']: e for e in json.loads(EPISODES.read_text())}
+    out_root = DEFAULT_ROOT / args.version
     summary = []
     for qc in qcs:
         ep = episodes[qc['episode']]
         cam = ep['cameras'][qc['camera']]
-        traj = h5py.File(args.out / 'raw' / ep['episode'] / 'trajectory.h5')
-        robot = episode_robot(traj, args.robot_dir or args.out / 'robot')
+        traj = h5py.File(DEFAULT_ROOT / 'raw' / ep['episode'] / 'trajectory.h5')
+        robot = episode_robot(traj)
         timeline = Timeline(traj, qc['camera'], DEFAULT_OFFSET_MS, DEFAULT_READOUT_MS, cam['size'][1])
-        d = dict(np.load(args.out / qc['file']))
+        d = dict(np.load(DEFAULT_ROOT / qc['file']))
         render = Renderer(cam['intrinsics'], cam['size'])
         base2cam = np.linalg.inv(cam_to_base(cam['cam2base']))
         a, b = qc['frame'], qc['frame'] + qc['gap']
@@ -377,24 +382,17 @@ def rebuild(args):
         out.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(out, image1=d['image1'], image2=d['image2'], depth1=d['depth1'], depth2=d['depth2'],
                             intrinsics=d['intrinsics'], **gt)
-        new['file'] = str(out.relative_to(args.out))
+        new['file'] = str(out.relative_to(DEFAULT_ROOT))
         summary.append(new)
         print(f"{ep['episode'][:24]} {qc['camera']} t={a} g={qc['gap']} "
               f"in_tol={new['robot_depth_within_tol']:.3f} moving={new['valid_robot_moving']}", flush=True)
-    (args.out / f'{args.version}_qc.json').write_text(json.dumps(summary, indent=1))
+    (DEFAULT_ROOT / f'{args.version}_qc.json').write_text(json.dumps(summary, indent=1))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--out', type=Path, default=DEFAULT_ROOT)
-    parser.add_argument('--robot-dir', type=Path, help="Menagerie models (default: <out>/robot)")
     parser.add_argument('--foundation-stereo', type=Path, help='FoundationStereo checkout (first pass only)')
     parser.add_argument('--fs-checkpoint', type=Path, help='FoundationStereo 23-51-11/model_best_bp2.pth')
-    parser.add_argument('--pairs-per-gap', type=int, default=1)
-    parser.add_argument('--candidates', type=int, default=6,
-                        help='frames per gap that pass the motion prefilter and get stereo depth, at most')
-    parser.add_argument('--seed', type=int, default=0, help='start-frame sampling seed')
-    parser.add_argument('--episodes', default='bench_episodes.json', help='episode list from select_download.py')
     parser.add_argument('--rebuild', action='store_true', help='recompute GT for the pairs of --source')
     parser.add_argument('--source', nargs='+', default=['bench_pairs'],
                         help='versions whose pairs (frames, images, depth) and masks --rebuild reuses')
@@ -403,7 +401,6 @@ def main():
                         help='label the wrist camera from <source>_wrist_masks.npz (segment_wrist.py) where they pass QC')
     args = parser.parse_args()
 
-    episodes = json.loads((args.out / args.episodes).read_text())
     if args.rebuild:
         rebuild(args)
         return
@@ -412,10 +409,10 @@ def main():
     from data_tools.droid_flow.stereo import FoundationStereo
     fs = FoundationStereo(args.foundation_stereo, str(args.fs_checkpoint), valid_iters=32)
     summary = []
-    for ep in episodes:
-        raw = args.out / 'raw' / ep['episode']
+    for ep in json.loads(EPISODES.read_text()):
+        raw = DEFAULT_ROOT / 'raw' / ep['episode']
         traj = h5py.File(raw / 'trajectory.h5')
-        robot = episode_robot(traj, args.robot_dir or args.out / 'robot')
+        robot = episode_robot(traj)
         for serial, cam in ep['cameras'].items():
             video = Video(raw / f'{serial}-stereo.mp4')
             timeline = Timeline(traj, serial, DEFAULT_OFFSET_MS, DEFAULT_READOUT_MS, cam['size'][1])
@@ -429,10 +426,10 @@ def main():
                 # Start frames at random (fixed seed per episode, camera and gap) among those whose robot
                 # moves enough, not the fastest moments: peak speed brings motion blur and timing error.
                 starts = np.arange(2, n - gap - 2, 2)
-                rng = np.random.default_rng([args.seed, zlib.crc32(f"{ep['episode']}/{serial}/{gap}".encode())])
+                rng = np.random.default_rng([SEED, zlib.crc32(f"{ep['episode']}/{serial}/{gap}".encode())])
                 kept = tried = 0
                 for i in rng.permutation(starts).tolist():
-                    if kept == args.pairs_per_gap or tried == args.candidates:
+                    if kept == PAIRS_PER_GAP or tried == CANDIDATES:
                         break
                     if any(abs(i - j) < NMS for j in used):
                         continue
@@ -455,16 +452,16 @@ def main():
                         continue
                     used.append(i)
                     kept += 1
-                    out = args.out / args.version / ep['episode'] / serial / f'{i:05d}_g{gap}.npz'
+                    out = DEFAULT_ROOT / args.version / ep['episode'] / serial / f'{i:05d}_g{gap}.npz'
                     out.parent.mkdir(parents=True, exist_ok=True)
                     K = np.array(cam['intrinsics'], np.float32)
                     np.savez_compressed(out, image1=l1, image2=l2, depth1=z1, depth2=z2, intrinsics=K, **gt)
-                    qc['file'] = str(out.relative_to(args.out))
+                    qc['file'] = str(out.relative_to(DEFAULT_ROOT))
                     summary.append(qc)
                     print(f"{ep['episode'][:24]} {serial} t={i} g={gap} robot_px={qc['robot_pixels']} "
                           f"res_med={qc['robot_depth_residual_median_m']} in_tol={qc['robot_depth_within_tol']} "
                           f"valid_robot={qc['valid_robot']}", flush=True)
-    (args.out / f'{args.version}_qc.json').write_text(json.dumps(summary, indent=1))
+    (DEFAULT_ROOT / f'{args.version}_qc.json').write_text(json.dumps(summary, indent=1))
 
 
 if __name__ == '__main__':

@@ -2,8 +2,9 @@
 
 """Spring scene-flow ``train`` frames with ground truth, for evaluation."""
 
+import json
 import os
-from glob import glob
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -15,20 +16,8 @@ from data_tools.io import flow as flow_IO
 # Depth units the model sees: metric depth (fx / disparity) times this factor.
 DEPTH_SCALE = 0.15
 
-# Evaluated scenes; 26 and 27 carry large motion.
-SPRING_VAL_SCENES = (12, 15, 17, 24, 26, 27, 32, 39, 44)
-
-
-def _spread(frames, count):
-    """Pick ``count`` frames spread evenly over the whole scene (all frames when ``None``)."""
-
-    frames = list(frames)
-    if count is None or count >= len(frames):
-        return frames
-    if count == 1:
-        return frames[:1]
-    step = (len(frames) - 1) / (count - 1)
-    return [frames[round(index * step)] for index in range(count)]
+# The 90 evaluated (scene, frame) pairs: 10 per scene over 9 scenes; 26 and 27 carry large motion.
+SPRING_SPLIT = Path(__file__).resolve().parents[2] / "splits" / "spring.json"
 
 
 class SpringSceneFlowDataset(data.Dataset):
@@ -39,49 +28,45 @@ class SpringSceneFlowDataset(data.Dataset):
     ground truth is subsampled ``[::2, ::2]`` to image resolution.
 
     ``disp_path`` is a tree ``<disp_path>/train/<scene>/disp1_left/disp1_left_XXXX.dsp5``
-    of 1920x1080 estimated disparity. With ``use_estimated_disp=False`` the input
-    disparity is the (subsampled) GT disparity instead, an upper bound.
+    of 1920x1080 estimated input disparity.
+
+    Samples are the pairs of ``splits/spring.json``.
     """
 
-    def __init__(self, root, disp_path=None, use_estimated_disp=True, max_samples_per_scene=10,
-                 scenes=SPRING_VAL_SCENES):
+    def __init__(self, root, disp_path):
         super().__init__()
 
         seq_root = os.path.join(root, "train")
         if not os.path.exists(seq_root):
             raise ValueError(f"Spring train directory does not exist: {seq_root}")
 
-        self.use_estimated_disp = use_estimated_disp
         self.seq_root = seq_root
-        self.disp_root = os.path.join(disp_path, "train") if use_estimated_disp else seq_root
+        self.disp_root = os.path.join(disp_path, "train")
         self.data_list = []
-        excluded_incomplete = 0
 
         cam, direction = "left", "FW"
-        for scene in sorted(os.listdir(seq_root)):
-            if scenes is not None and int(scene) not in scenes:
+        missing = []
+        for sample in json.loads(SPRING_SPLIT.read_text())["samples"]:
+            scene, frame = sample["scene"], sample["frame"]
+            intrinsics_path = os.path.join(seq_root, scene, "cam_data", "intrinsics.txt")
+            if not os.path.isfile(intrinsics_path):
+                missing.append(intrinsics_path)
                 continue
+            with open(intrinsics_path) as f:
+                row = f.read().splitlines()[frame - 1]
+            record = (frame, scene, cam, direction, torch.tensor([float(x) for x in row.split(" ")]))
+            missing.extend(self._missing_files(record))
+            self.data_list.append(record)
 
-            intrinsics_list = []
-            with open(os.path.join(seq_root, scene, "cam_data", "intrinsics.txt")) as f:
-                for row in f:
-                    intrinsics_list.append(torch.tensor([float(x) for x in row.split(" ")]))
+        if missing:
+            raise FileNotFoundError(
+                f"{len(missing)} Spring files are missing, e.g. {missing[:3]}; "
+                "see docs/benchmarks/spring.md"
+            )
+        print(f"Spring loaded {len(self.data_list)} pairs")
 
-            images = sorted(glob(os.path.join(seq_root, scene, f"frame_{cam}", "*.png")))
-            for frame in _spread(range(1, len(images)), max_samples_per_scene):
-                record = (frame, scene, cam, direction, intrinsics_list[frame - 1])
-                if self._record_is_complete(record):
-                    self.data_list.append(record)
-                else:
-                    excluded_incomplete += 1
-
-        print(
-            f"Spring loaded {len(self.data_list)} complete datapoints"
-            f" ({excluded_incomplete} incomplete excluded)"
-        )
-
-    def _record_is_complete(self, frame_data):
-        """Return whether every input and label needed by one record exists."""
+    def _missing_files(self, frame_data):
+        """Return the inputs and labels of one record that do not exist."""
 
         frame, scene, cam, direction, _ = frame_data
         other_frame = frame + 1 if direction == "FW" else frame - 1
@@ -99,7 +84,7 @@ class SpringSceneFlowDataset(data.Dataset):
                 root, scene, f"flow_{direction}_{cam}", f"flow_{direction}_{cam}_{frame:04d}.flo5"
             ),
         ]
-        return all(os.path.isfile(path) for path in required)
+        return [path for path in required if not os.path.isfile(path)]
 
     def load_images_depth(self, frame_data):
         frame, scene, cam, direction, _ = frame_data
@@ -117,11 +102,6 @@ class SpringSceneFlowDataset(data.Dataset):
         disp2_path = os.path.join(self.disp_root, scene, f"disp1_{cam}", f"disp1_{cam}_{othertimestep:04d}.dsp5")
         disp1 = torch.from_numpy(flow_IO.readDispFile(disp1_path)).float()
         disp2 = torch.from_numpy(flow_IO.readDispFile(disp2_path)).float()
-
-        if not self.use_estimated_disp:
-            # 4K GT disparity -> image resolution.
-            disp1 = disp1[::2, ::2]
-            disp2 = disp2[::2, ::2]
         return img1, img2, disp1, disp2
 
     def load_ground_truth(self, frame_data):

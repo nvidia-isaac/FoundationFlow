@@ -6,17 +6,18 @@
 Two steps::
 
     # 1. Shard manifests: the sorted video list, cut into 4 contiguous shards.
-    python data_tools/panoptic_studio_megasam.py manifests --data-root data/pstudio_flow_v1
+    python data_tools/panoptic_studio_megasam.py manifests
 
     # 2. MegaSaM per shard, inside a TAPIP3D checkout's environment (it provides MegaSaM).
-    python data_tools/panoptic_studio_megasam.py run --tapip3d /path/to/TAPIP3D \
-        --data-root data/pstudio_flow_v1 --shard 0
+    python data_tools/panoptic_studio_megasam.py run --tapip3d /path/to/TAPIP3D --shard 0
+
+Data lives in ``$FOUNDATIONFLOW_DATA/panoptic_studio``, where the evaluation reads it.
 
 Step 2 writes ``megasam/shard<k>/<index>.h5`` (``depths``, ``intrinsics``, ``extrinsics``), where
 ``<index>`` is the video's rank in its sorted shard manifest, and an ``<index>.confirm`` marker so
 an interrupted run resumes. MegaSaM runs with the released intrinsics (its focal is fixed from
-the dataset), Depth Anything v1 as its depth prior and a 384x512-pixel working resolution; depth
-is resized back to the 512x512 frames bilinearly. This file depends only on numpy, h5py, Pillow
+the dataset), Depth Anything v1 as its depth prior and a working size of 384*512 pixels; depth
+is resized back to the 640x360 frames bilinearly. This file depends only on numpy, h5py, Pillow
 and TAPIP3D, so it runs in TAPIP3D's own environment without this repository's dependencies.
 """
 
@@ -35,6 +36,9 @@ from PIL import Image
 
 SHARDS = 4
 DEPTH_MODEL = "dav1"
+# Benchmarks live under $FOUNDATIONFLOW_DATA (default: <repo>/data).
+DATA_ROOT = Path(os.environ.get("FOUNDATIONFLOW_DATA", Path(__file__).resolve().parents[1] / "data"))
+DEFAULT_ROOT = DATA_ROOT / "panoptic_studio"
 RESOLUTION = 384 * 512
 
 
@@ -73,7 +77,7 @@ def _intrinsics(parameters: np.ndarray, frames: int) -> np.ndarray:
     return matrices
 
 
-def run_megasam(root: Path, tapip3d: Path, shard: int, start: int, stop: int | None) -> None:
+def run_megasam(root: Path, tapip3d: Path, shard: int) -> None:
     # MegaSaM's driver script launches its stages with the `python` on PATH, so this must run
     # inside the TAPIP3D environment.
     sys.path.insert(0, str(tapip3d.resolve()))
@@ -81,14 +85,11 @@ def run_megasam(root: Path, tapip3d: Path, shard: int, start: int, stop: int | N
 
     manifest = root / f"pstudio_full_shard{shard}.txt"
     names = sorted(line.strip() for line in manifest.read_text().splitlines() if line.strip())
-    stop = len(names) if stop is None else stop
-    if not 0 <= start < stop <= len(names):
-        raise ValueError("invalid start/stop range")
     output_root = root / "megasam" / f"shard{shard}"
     output_root.mkdir(parents=True, exist_ok=True)
     annotator = MegaSAMAnnotator(use_gt_intrinsics=True, depth_model=DEPTH_MODEL, resolution=RESOLUTION)
 
-    for index in range(start, stop):
+    for index in range(len(names)):
         source = root / "pstudio" / names[index]
         output = output_root / f"{index}.h5"
         confirm = output_root / f"{index}.confirm"
@@ -130,19 +131,15 @@ def run_megasam(root: Path, tapip3d: Path, shard: int, start: int, stop: int | N
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    manifests = sub.add_parser("manifests", help="write the sorted shard manifests")
-    manifests.add_argument("--data-root", type=Path, required=True)
+    sub.add_parser("manifests", help="write the sorted shard manifests")
     run = sub.add_parser("run", help="run MegaSaM on one shard (in the TAPIP3D environment)")
-    run.add_argument("--data-root", type=Path, required=True)
     run.add_argument("--tapip3d", type=Path, required=True, help="TAPIP3D checkout with MegaSaM set up")
     run.add_argument("--shard", type=int, required=True, choices=range(SHARDS))
-    run.add_argument("--start", type=int, default=0)
-    run.add_argument("--stop", type=int)
     args = parser.parse_args()
     if args.command == "manifests":
-        write_manifests(args.data_root)
+        write_manifests(DEFAULT_ROOT)
     else:
-        run_megasam(args.data_root, args.tapip3d, args.shard, args.start, args.stop)
+        run_megasam(DEFAULT_ROOT, args.tapip3d, args.shard)
 
 
 if __name__ == "__main__":

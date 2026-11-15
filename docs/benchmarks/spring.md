@@ -14,14 +14,36 @@ number.
 ## Data
 
 1. Download the Spring training data from [DaRUS](https://doi.org/10.18419/darus-3376) (see
-   [spring-benchmark.org](https://spring-benchmark.org)): `train_frame_left.zip`,
-   `train_frame_right.zip`, `train_disp1_left.zip`, `train_disp2_FW_left.zip`,
-   `train_flow_FW_left.zip`, and `train_cam_data.zip` (about 95 GB, mostly the 4K flow). Unzip them
-   so that every scene is at `data/spring/train/<scene>/`.
-2. Compute the FoundationStereo input disparity for the 9 evaluation scenes (only the frames the
-   evaluation reads). This needs a [FoundationStereo](https://github.com/NVlabs/FoundationStereo)
-   checkout with its `23-51-11` checkpoint in `pretrained_models/23-51-11/`, and FoundationStereo's own
-   environment (FoundationStereo is under its own license and is not distributed here):
+   [spring-benchmark.org](https://spring-benchmark.org)). DaRUS lists an MD5 for every file.
+
+   ```bash
+   mkdir -p downloads/spring
+   for file in 198954:train_cam_data 199097:train_frame_left 199098:train_frame_right \
+               198961:train_disp1_left 198969:train_disp2_FW_left 199011:train_flow_FW_left; do
+     wget -c -O downloads/spring/${file#*:}.zip \
+       https://darus.uni-stuttgart.de/api/access/datafile/${file%%:*}
+   done
+   ```
+
+2. Unzip the nine evaluated scenes. The archives already contain a `spring/train/<scene>/`
+   prefix, so extract into `data/`, not `data/spring/`:
+
+   ```bash
+   for zip in downloads/spring/train_*.zip; do
+     unzip -q -n "$zip" 'spring/train/0012/*' 'spring/train/0015/*' 'spring/train/0017/*' \
+       'spring/train/0024/*' 'spring/train/0026/*' 'spring/train/0027/*' 'spring/train/0032/*' \
+       'spring/train/0039/*' 'spring/train/0044/*' -d data/
+   done
+   ```
+
+   The evaluated pairs are in `splits/spring.json`; a missing file stops the evaluation.
+
+3. Compute the FoundationStereo input disparity for the 9 evaluation scenes (only the frames the
+   evaluation reads). This needs a
+   [FoundationStereo](https://github.com/NVlabs/FoundationStereo) checkout with its `23-51-11`
+   checkpoint in `pretrained_models/23-51-11/`, and FoundationStereo's own environment with three
+   packages added (`pip install h5py pypng pandas`; FoundationStereo is under its own license and
+   is not distributed here):
 
    ```bash
    PYTHONPATH=. python -m data_tools.precompute_foundationstereo_disparity spring \
@@ -40,14 +62,12 @@ data/spring/train/<scene>/
 data/spring_fs_disp/train/<scene>/disp1_left/disp1_left_XXXX.dsp5   (FoundationStereo, 1920x1080)
 ```
 
-Data locations default to `$FOUNDATIONFLOW_DATA` (default `data/`); override with `--root` and
-`--disp_root`.
+The data root is `$FOUNDATIONFLOW_DATA` (default `data/`).
 
 ## Run
 
 ```bash
-python -m eval.spring --json_out results/spring.json
-python -m eval.spring --disp_source gt --json_out results/spring_gtdisp.json   # GT depth input
+python -m eval.spring --out results/spring.json
 ```
 
 ## Metrics
@@ -60,7 +80,7 @@ absolute error (px). Non-finite predictions count as outliers.
 
 ## Reference results
 
-`foundationflow_v1.pth` with camera-motion fusion, 9 scenes x 10 frames (n = 90), FoundationStereo
+`foundationflow_v1.pth`, 9 scenes x 10 frames (n = 90), FoundationStereo
 half-resolution disparity. Spring train split, left camera, forward flow; not leaderboard-comparable.
 
 | Metric | D1 | D2 | Fl | SF |
@@ -68,3 +88,6 @@ half-resolution disparity. Spring train split, left camera, forward flow; not le
 | 1px (%) | 9.359 | 9.966 | 7.280 | **13.711** |
 | KITTI (%) | 3.072 | 3.524 | 4.495 | 6.403 |
 | abs (px) | 1.284 | 1.420 | 3.529 | - |
+
+With disparity regenerated on another GPU, 1px D2 / Fl / SF were 9.972 / 7.283 / 13.721;
+expect ±0.02.

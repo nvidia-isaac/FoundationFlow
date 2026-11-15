@@ -6,12 +6,11 @@
 Prompts come from the robot model at that frame: a positive point at the visible part of the wrist
 camera box, negative points on the rendered gripper base, fingers and wrist link. Of SAM2's three
 candidate masks, the kept one contains the positive point, overlaps the rendered gripper and arm
-least, and scores highest. Writes <out>/<version>_wrist_masks.npz (key '<episode>/<camera>/<frame>')
+least, and scores highest. Writes <version>_wrist_masks.npz (key '<episode>/<camera>/<frame>')
 and a contact sheet for review. SAM2 is an external checkout (facebookresearch/sam2, commit 2b90b9f)
 with checkpoints/sam2.1_hiera_large.pt downloaded.
 
-    python -m data_tools.droid_flow.segment_wrist --sam2 <sam2 checkout> \
-        --episodes bench_episodes.json --version bench_pairs
+    python -m data_tools.droid_flow.segment_wrist --sam2 <sam2 checkout> --version bench_pairs
 """
 import argparse
 import json
@@ -24,7 +23,7 @@ import h5py
 import numpy as np
 import torch
 
-from data_tools.droid_flow import DEFAULT_ROOT
+from data_tools.droid_flow import DEFAULT_ROOT, EPISODES
 from data_tools.droid_flow.build import DEFAULT_OFFSET_MS, GRIPPER_YAW, Renderer, cam_to_base, wrist_offset
 from data_tools.droid_flow.robot import Robot
 from data_tools.droid_flow.timing import Timeline
@@ -52,29 +51,25 @@ def interior_points(mask, count, rng):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--out', type=Path, default=DEFAULT_ROOT)
     parser.add_argument('--version', required=True, help='pair set to segment (<version>_qc.json)')
-    parser.add_argument('--episodes', default='bench_episodes.json')
     parser.add_argument('--sam2', type=Path, required=True, help='facebookresearch/sam2 checkout with checkpoints')
-    parser.add_argument('--robot-dir', type=Path, help='Menagerie models (default: <out>/robot)')
     args = parser.parse_args()
     sys.path.insert(0, str(args.sam2.resolve()))
     from sam2.build_sam import build_sam2
     from sam2.sam2_image_predictor import SAM2ImagePredictor
     predictor = SAM2ImagePredictor(build_sam2(SAM2_CONFIG, str(args.sam2 / SAM2_CKPT), device='cuda'))
 
-    eps = {e['episode']: e for e in json.loads((args.out / args.episodes).read_text())}
-    qcs = json.loads((args.out / f'{args.version}_qc.json').read_text())
+    eps = {e['episode']: e for e in json.loads(EPISODES.read_text())}
+    qcs = json.loads((DEFAULT_ROOT / f'{args.version}_qc.json').read_text())
     masks, tiles = {}, []
     for q in qcs:
         cam = eps[q['episode']]['cameras'][q['camera']]
-        traj = h5py.File(args.out / 'raw' / q['episode'] / 'trajectory.h5')
-        robot = Robot(gripper_yaw=GRIPPER_YAW, wrist_camera=wrist_offset(traj),
-                      robot_dir=args.robot_dir or args.out / 'robot')
+        traj = h5py.File(DEFAULT_ROOT / 'raw' / q['episode'] / 'trajectory.h5')
+        robot = Robot(gripper_yaw=GRIPPER_YAW, wrist_camera=wrist_offset(traj))
         timeline = Timeline(traj, q['camera'], DEFAULT_OFFSET_MS, 0.0, cam['size'][1])
         render = Renderer(cam['intrinsics'], cam['size'])
         base2cam = np.linalg.inv(cam_to_base(cam['cam2base']))
-        d = np.load(args.out / q['file'])
+        d = np.load(DEFAULT_ROOT / q['file'])
         for frame, image in ((q['frame'], d['image1']), (q['frame'] + q['gap'], d['image2'])):
             key = f"{q['episode']}/{q['camera']}/{frame}"
             if key in masks:
@@ -115,11 +110,11 @@ def main():
                 cv2.putText(crop, f"{q['lab']} {q['camera']} t{frame}", (4, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
                 tiles.append(crop)
             print(key, 'mask px', int(best.sum()), 'box px', int(box.sum()), flush=True)
-    np.savez_compressed(args.out / f'{args.version}_wrist_masks.npz', **{k: v for k, v in masks.items()})
+    np.savez_compressed(DEFAULT_ROOT / f'{args.version}_wrist_masks.npz', **{k: v for k, v in masks.items()})
     while len(tiles) % 5:
         tiles.append(np.zeros_like(tiles[0]))
     sheet = np.concatenate([np.concatenate(tiles[i:i + 5], 1) for i in range(0, len(tiles), 5)], 0)
-    cv2.imwrite(str(args.out / f'{args.version}_wrist_masks.jpg'), sheet[..., ::-1])
+    cv2.imwrite(str(DEFAULT_ROOT / f'{args.version}_wrist_masks.jpg'), sheet[..., ::-1])
 
 
 if __name__ == '__main__':

@@ -15,14 +15,14 @@ monocular and up to scale; each video's depth is scaled once by the median ratio
 of track depth to MegaSaM depth at the visible track pixels of every frame, so
 EPE3D is in metres. EPE2D does not depend on that scale.
 
-The split is committed (``splits/pstudio_flow_v1.json``); ``build`` regenerates it::
+The split is committed (``splits/panoptic_studio.json``). It pins each video's TAPVid-3D
+annotations (release rc5) by hash, its MegaSaM shard file and the per-video depth scale::
 
-    python -m eval.panoptic_studio build --out splits/pstudio_flow_v1.json
-    python -m eval.panoptic_studio eval --out outputs/panoptic_studio.json
+    python -m eval.panoptic_studio --out outputs/panoptic_studio.json
 
-``--data-root`` (default ``data/pstudio_flow_v1``) holds ``pstudio/<video>.npz``, the
-shard manifests ``pstudio_full_shard{0..3}.txt`` and ``megasam/shard{0..3}/<index>.h5``,
-where ``<index>`` is the video's position in its sorted shard manifest.
+``$FOUNDATIONFLOW_DATA/panoptic_studio`` holds ``pstudio/<video>.npz`` and
+``megasam/shard{0..3}/<index>.h5``, where ``<index>`` is the video's position in its sorted
+shard manifest.
 See docs/benchmarks/panoptic_studio.md.
 """
 
@@ -39,7 +39,6 @@ import h5py
 import numpy as np
 import torch
 
-from data_tools.split_files import split_json
 from eval.model_adapter import (
     DATA_ROOT,
     REPO_ROOT,
@@ -53,12 +52,10 @@ from foundationflow.utils.image_ops import prepare_images_and_depths
 # convention shared with the ADT-Flow evaluator.
 DEPTH_INPUT_MULTIPLIER = 10.0
 HEAD_DEPTH_SCALE = 0.2
-GAPS = (1, 3, 6)
-SOURCE_POSITIONS = (0.1, 0.3, 0.5, 0.7, 0.9)
 MOTION_STRATA = ((0.0, 2.0), (2.0, 10.0), (10.0, float("inf")))
-SHARDS = 4
-MOVING_PX = 1.0
 MODEL_NAME = "foundationflow"
+DATA = DATA_ROOT / "panoptic_studio"
+SPLIT = REPO_ROOT / "splits" / "panoptic_studio.json"
 
 
 def _project(points: np.ndarray, fx_fy_cx_cy: np.ndarray) -> np.ndarray:
@@ -67,19 +64,30 @@ def _project(points: np.ndarray, fx_fy_cx_cy: np.ndarray) -> np.ndarray:
     return np.stack((fx * points[..., 0] / z + cx, fy * points[..., 1] / z + cy), axis=-1)
 
 
-def video_index(root: Path) -> dict[str, tuple[int, int]]:
-    """Map each video to its MegaSaM (shard, index): the index is its sorted rank."""
+def annotation_sha256(path: Path) -> str:
+    """Hash of a video's tracks, visibility and queries, the arrays the ground truth comes from."""
 
-    index = {}
-    for shard in range(SHARDS):
-        names = sorted(
-            line.strip()
-            for line in (root / f"pstudio_full_shard{shard}.txt").read_text().splitlines()
-            if line.strip()
+    digest = hashlib.sha256()
+    with np.load(path, allow_pickle=True) as archive:
+        for key in ("tracks_XYZ", "visibility", "queries_xyt"):
+            array = np.ascontiguousarray(archive[key])
+            digest.update(f"{key}:{array.dtype}:{array.shape}".encode())
+            digest.update(array.tobytes())
+    return digest.hexdigest()
+
+
+def check_annotations(root: Path, split: dict, names) -> None:
+    """Fail before scoring unless the annotations are TAPVid-3D rc5 (tapnet now downloads v1.0)."""
+
+    changed = [
+        name for name in names
+        if annotation_sha256(root / "pstudio" / name) != split["videos"][name]["annotation_sha256"]
+    ]
+    if changed:
+        raise RuntimeError(
+            f"{len(changed)} of {len(names)} videos are not TAPVid-3D rc5, e.g. {changed[:3]}; "
+            "regenerate them with python -m data_tools.generate_pstudio_rc5"
         )
-        for position, name in enumerate(names):
-            index[name] = (shard, position)
-    return index
 
 
 def load_video(root: Path, name: str, shard: int, position: int) -> dict:
@@ -115,20 +123,6 @@ def _in_frame(uv: np.ndarray, height: int, width: int) -> np.ndarray:
     )
 
 
-def depth_scale(video: dict) -> float:
-    """Median ratio of track depth to MegaSaM depth over visible in-frame tracks."""
-
-    depth = video["depth"]
-    height, width = depth.shape[1:]
-    uv = _project(video["tracks"], video["intrinsics"])
-    keep = video["visibility"] & _in_frame(uv, height, width) & (video["tracks"][..., 2] > 0)
-    frames, points = np.nonzero(keep)
-    pixels = np.rint(uv[frames, points]).astype(int)
-    sampled = depth[frames, pixels[:, 1], pixels[:, 0]]
-    good = sampled > 0
-    return float(np.median(video["tracks"][frames, points, 2][good] / sampled[good]))
-
-
 def pair_points(video: dict, frame: int, gap: int) -> dict:
     height, width = video["depth"].shape[1:]
     source, target = video["tracks"][frame], video["tracks"][frame + gap]
@@ -144,65 +138,7 @@ def pair_points(video: dict, frame: int, gap: int) -> dict:
         "uv0": uv0[keep],
         "flow2d": flow2d[keep],
         "flow3d": (target - source)[keep],
-        "moving": np.linalg.norm(flow2d[keep], axis=-1) >= MOVING_PX,
     }
-
-
-def build_split(root: Path, out: Path) -> None:
-    index = video_index(root)
-    names = sorted(index)
-    samples, videos, query_errors = [], {}, []
-    for name in names:
-        video = load_video(root, name, *index[name])
-        queries = video["queries"]
-        frames = queries[:, 2].astype(int)
-        projected = _project(video["tracks"][frames, np.arange(len(frames))], video["intrinsics"])
-        query_errors.append(np.linalg.norm(projected - queries[:, :2], axis=-1))
-        shard, position = index[name]
-        videos[name] = {"shard": shard, "index": position, "depth_scale": depth_scale(video)}
-        time = len(video["tracks"])
-        for gap in GAPS:
-            for fraction in SOURCE_POSITIONS:
-                frame = int(round(fraction * (time - 1 - gap)))
-                points = pair_points(video, frame, gap)
-                samples.append({
-                    "video": name, "frame": frame, "gap": gap,
-                    "points": int(points["keep"].sum()),
-                    "moving_points": int(points["moving"].sum()),
-                })
-    query_error = np.concatenate(query_errors)
-    manifest = hashlib.sha256("\n".join(names).encode()).hexdigest()
-    split = {
-        "name": "pstudio_flow_v1",
-        "source": {
-            "dataset": "TAPVid-3D Panoptic Studio (full)",
-            "videos": len(names),
-            "manifest_sha256": manifest,
-            "geometry": "tapvid3d-pstudio-megasam-shards-v1",
-            "query_projection_error_px": {
-                "median": float(np.median(query_error)), "max": float(query_error.max()),
-            },
-        },
-        "protocol": (
-            f"Every TAPVid-3D Panoptic Studio full video ({len(names)}), gaps {list(GAPS)} "
-            f"frames, source frames at fixed fractions {list(SOURCE_POSITIONS)} of each "
-            f"video's valid range (no motion-based selection): {len(samples)} pairs. Scored "
-            "points are tracks visible and in frame in both frames. GT 2D flow is the "
-            "difference of projected camera-frame tracks; GT 3D flow is their metric "
-            "difference (dome multi-view reconstruction). Model depth is MegaSaM scaled per "
-            "video by the median track/MegaSaM depth ratio. Headline: video-macro EPE2D "
-            "(per-pair mean, averaged over each video's pairs, then over videos), with "
-            "point-pooled values, gap, motion-magnitude and activity breakdowns."
-        ),
-        # Per-video inputs: the MegaSaM shard file and the frozen depth scale.
-        "videos": videos,
-        "samples": samples,
-    }
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(split_json(split))
-    print(f"{len(samples)} pairs, {sum(s['points'] for s in samples)} points, "
-          f"{sum(s['moving_points'] for s in samples)} moving; query projection error "
-          f"median {np.median(query_error):.4f} px, max {query_error.max():.4f} px")
 
 
 def _sample(field: np.ndarray, uv: np.ndarray) -> np.ndarray:
@@ -258,20 +194,25 @@ def summarize(records: dict[str, np.ndarray]) -> dict:
     def block(mask):
         if not mask.any():
             return None
-        epe2d, epe3d = records["epe2d"][mask], records["epe3d"][mask]
-        return {
+        epe2d = records["epe2d"][mask]
+        out = {
             "points": int(mask.sum()),
             "pairs": int(np.unique(records["pair"][mask]).size),
             "videos": int(np.unique(records["video"][mask]).size),
             "epe2d_macro": _macro(records, "epe2d", mask),
-            "epe3d_macro": _macro(records, "epe3d", mask),
             "epe2d_pooled": float(epe2d.mean()),
-            "epe3d_pooled": float(epe3d.mean()),
             "within_1px": float(100 * (epe2d < 1).mean()),
             "within_3px": float(100 * (epe2d < 3).mean()),
-            "within_5cm": float(100 * (epe3d < 0.05).mean()),
-            "within_10cm": float(100 * (epe3d < 0.10).mean()),
         }
+        if "epe3d" in records:  # DIS has no 3D flow
+            epe3d = records["epe3d"][mask]
+            out.update({
+                "epe3d_macro": _macro(records, "epe3d", mask),
+                "epe3d_pooled": float(epe3d.mean()),
+                "within_5cm": float(100 * (epe3d < 0.05).mean()),
+                "within_10cm": float(100 * (epe3d < 0.10).mean()),
+            })
+        return out
 
     everything = np.ones(records["epe2d"].shape, bool)
     out = {"all": block(everything)}
@@ -285,9 +226,8 @@ def summarize(records: dict[str, np.ndarray]) -> dict:
 
 
 def evaluate(args) -> None:
-    root = Path(args.data_root)
-    split = json.loads(Path(args.split).read_text())
-    samples = split["samples"][: args.limit or None]
+    split = json.loads(SPLIT.read_text())
+    samples = split["samples"]
     model, config = load_model_from_args(args)
     # Zero flow and OpenCV DIS optical flow are reference rows computed on the same points.
     records = {
@@ -297,26 +237,31 @@ def evaluate(args) -> None:
     by_video = collections.defaultdict(list)
     for sample in samples:
         by_video[sample["video"]].append(sample)
+    check_annotations(DATA, split, list(by_video))
     done = 0
     for name, video_samples in by_video.items():
         inputs = split["videos"][name]
-        video = load_video(root, name, inputs["shard"], inputs["index"])
+        video = load_video(DATA, name, inputs["shard"], inputs["index"])
         for sample in video_samples:
             frame, gap = sample["frame"], sample["gap"]
             points = pair_points(video, frame, gap)
             if int(points["keep"].sum()) != sample["points"]:
-                raise RuntimeError(f"split drift at {name} frame {frame} gap {gap}")
+                raise RuntimeError(
+                    f"split drift at {name} frame {frame} gap {gap}: {int(points['keep'].sum())} "
+                    f"points, the split has {sample['points']}"
+                )
             pair_id = f"{name}:{frame}:{gap}"
             magnitude = np.linalg.norm(points["flow2d"], axis=-1)
             image0, image1 = _image(video, frame), _image(video, frame + gap)
             depth0 = _fill_holes(video["depth"][frame] * inputs["depth_scale"])
             depth1 = _fill_holes(video["depth"][frame + gap] * inputs["depth_scale"])
 
-            def score(model_name, flow2d, flow3d):
+            def score(model_name, flow2d, flow3d=None):
                 record = records[model_name]
                 count = len(magnitude)
                 record["epe2d"].append(np.linalg.norm(flow2d - points["flow2d"], axis=-1))
-                record["epe3d"].append(np.linalg.norm(flow3d - points["flow3d"], axis=-1))
+                if flow3d is not None:
+                    record["epe3d"].append(np.linalg.norm(flow3d - points["flow3d"], axis=-1))
                 record["video"].append(np.full(count, name, dtype=object))
                 record["pair"].append(np.full(count, pair_id, dtype=object))
                 record["gap"].append(np.full(count, gap))
@@ -328,7 +273,7 @@ def evaluate(args) -> None:
             gray0 = cv2.cvtColor(image0, cv2.COLOR_BGR2GRAY)
             gray1 = cv2.cvtColor(image1, cv2.COLOR_BGR2GRAY)
             dis_flow = _sample(dis.calc(gray0, gray1, None).astype(np.float64), points["uv0"])
-            score("dis_flow", dis_flow, np.full_like(points["flow3d"], np.nan))
+            score("dis_flow", dis_flow)
 
             # The network takes BGR images, as decoded by OpenCV.
             tensors = [torch.from_numpy(image).permute(2, 0, 1)[None].float().cuda()
@@ -355,37 +300,23 @@ def evaluate(args) -> None:
     result = {
         "benchmark": split["name"],
         "protocol": split["protocol"],
-        "samples": len(samples),
+        "pairs": len(samples),
         "models": {
             name: summarize({key: np.concatenate(value) for key, value in record.items()})
             for name, record in records.items()
         },
     }
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, allow_nan=False))
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(json.dumps(result, indent=2) + "\n")
+        Path(args.out).write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    sub = parser.add_subparsers(dest="command", required=True)
-    default_root = str(DATA_ROOT / "pstudio_flow_v1")
-    build = sub.add_parser("build", help="regenerate the pair split from the data")
-    build.add_argument("--data-root", default=default_root)
-    build.add_argument("--out", required=True)
-    run = sub.add_parser("eval", help="evaluate a checkpoint")
-    run.add_argument("--data-root", default=default_root)
-    run.add_argument("--split", default=str(REPO_ROOT / "splits" / "pstudio_flow_v1.json"))
-    add_model_arguments(run)
-    run.add_argument("--limit", type=int, default=0, help="score only the first N pairs")
-    run.add_argument("--out", default="")
-    args = parser.parse_args()
-    if args.command == "build":
-        build_split(Path(args.data_root), Path(args.out))
-    else:
-        evaluate(args)
-
+    add_model_arguments(parser)
+    parser.add_argument("--out", default="")
+    evaluate(parser.parse_args())
 
 if __name__ == "__main__":
     main()

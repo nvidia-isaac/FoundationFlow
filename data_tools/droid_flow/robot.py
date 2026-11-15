@@ -8,7 +8,6 @@ geom, so the same triangles at two time steps give each surface point's 3D motio
 MuJoCo Menagerie's `franka_fr3` and `robotiq_2f85` directories, copied under
 `<droid_flow root>/robot/` (see docs/benchmarks/droid_flow.md).
 """
-from pathlib import Path
 
 import mujoco
 import numpy as np
@@ -29,13 +28,11 @@ ZED_MINI_CENTRE = np.array([0.0315, 0.0, -0.0265 / 2])
 
 
 class Robot:
-    def __init__(self, gripper_yaw=0.0, wrist_camera=None, robot_dir=ROBOT_DIR):
+    def __init__(self, gripper_yaw=0.0, wrist_camera=None):
         """wrist_camera: DROID's <serial>_left_gripper_offset (xyz, euler xyz), camera in the
-        end-effector (flange) frame; adds the ZED Mini body, rigid with the flange.
-        robot_dir: folder holding Menagerie's franka_fr3/ and robotiq_2f85/."""
-        robot_dir = Path(robot_dir)
-        arm = mujoco.MjSpec.from_file(str(robot_dir / 'franka_fr3/fr3.xml'))
-        hand = mujoco.MjSpec.from_file(str(robot_dir / 'robotiq_2f85/2f85.xml'))
+        end-effector (flange) frame; adds the ZED Mini body, rigid with the flange."""
+        arm = mujoco.MjSpec.from_file(str(ROBOT_DIR / 'franka_fr3/fr3.xml'))
+        hand = mujoco.MjSpec.from_file(str(ROBOT_DIR / 'robotiq_2f85/2f85.xml'))
         # Match the solver options MuJoCo keeps on attach (the arm's), so attaching raises no conflict
         # warning (which MuJoCo would append to MUJOCO_LOG.TXT in the working directory).
         hand.option.impratio = arm.option.impratio

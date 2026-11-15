@@ -1,5 +1,5 @@
 {
- "name": "pstudio_flow_v1",
+ "name": "panoptic_studio",
  "source": {
   "dataset": "TAPVid-3D Panoptic Studio (full)",
   "videos": 106,
@@ -15,532 +15,638 @@
   "basketball_1.npz": {
    "shard": 0,
    "index": 0,
-   "depth_scale": 5.668612100385421
+   "depth_scale": 5.668612100385421,
+   "annotation_sha256": "26b3174371b0e84ccdd7aebe490bb2f855713add50ae833bbb2e5eef944ec1c5"
   },
   "basketball_11.npz": {
    "shard": 0,
    "index": 1,
-   "depth_scale": 2.9544849592249722
+   "depth_scale": 2.9544849592249722,
+   "annotation_sha256": "51afefc807e7d672d2da9c0533d242c613705de26be543ca8f354efc0d159d4e"
   },
   "basketball_12.npz": {
    "shard": 0,
    "index": 2,
-   "depth_scale": 3.9497317652035027
+   "depth_scale": 3.9497317652035027,
+   "annotation_sha256": "76ff0af93284610ff15e236cb2153b1988f287da7552a280f56d439293817b81"
   },
   "basketball_16.npz": {
    "shard": 0,
    "index": 3,
-   "depth_scale": 4.029957542683074
+   "depth_scale": 4.029957542683074,
+   "annotation_sha256": "f84a63f4438d896d5173c03dd2a5173a512e238a171c7cce72e793293ec2f9b7"
   },
   "basketball_17.npz": {
    "shard": 0,
    "index": 4,
-   "depth_scale": 4.052108150622178
+   "depth_scale": 4.052108150622178,
+   "annotation_sha256": "35ef2210db9221c5a81212cc4272952ae9e20d8f52115da690cf29f33f944c11"
   },
   "basketball_18.npz": {
    "shard": 0,
    "index": 5,
-   "depth_scale": 3.350110592553099
+   "depth_scale": 3.350110592553099,
+   "annotation_sha256": "c49a4a2ee6232742991e374f8fe5a27223f525f054c6f3a6f6c7a4f503f1a5e1"
   },
   "basketball_19.npz": {
    "shard": 0,
    "index": 6,
-   "depth_scale": 4.828295497198316
+   "depth_scale": 4.828295497198316,
+   "annotation_sha256": "06f7f9500f2885edf9244a0804df8a60811a448e14e58c1e4eaa492c6b0bd12f"
   },
   "basketball_2.npz": {
    "shard": 0,
    "index": 7,
-   "depth_scale": 5.495505909154797
+   "depth_scale": 5.495505909154797,
+   "annotation_sha256": "df6642a63d77314beadda9191fbbf6076d774a1ebe9f5ec0f444f9120ad85f94"
   },
   "basketball_21.npz": {
    "shard": 0,
    "index": 8,
-   "depth_scale": 4.677504550767679
+   "depth_scale": 4.677504550767679,
+   "annotation_sha256": "9f5cf94cae63106a549accc226a5ce61092c2fc3add251a0ad6737363b86739d"
   },
   "basketball_22.npz": {
    "shard": 0,
    "index": 9,
-   "depth_scale": 3.145840272231818
+   "depth_scale": 3.145840272231818,
+   "annotation_sha256": "fb4d8609b303386688c62f5a9735cba35204baf71573887ea773b09afad23941"
   },
   "basketball_23.npz": {
    "shard": 0,
    "index": 10,
-   "depth_scale": 3.8056167140151516
+   "depth_scale": 3.8056167140151516,
+   "annotation_sha256": "a2bb743940cb2e49886d2f180dd43ed16d53bad039f698fcac1d8e50f2c62d57"
   },
   "basketball_25.npz": {
    "shard": 0,
    "index": 11,
-   "depth_scale": 2.4794070425842287
+   "depth_scale": 2.4794070425842287,
+   "annotation_sha256": "1a44db2210e2d0927794570d5c7c8f075927e3f32410ae293c518661f5ea833e"
   },
   "basketball_26.npz": {
    "shard": 0,
    "index": 12,
-   "depth_scale": 5.437305876359538
+   "depth_scale": 5.437305876359538,
+   "annotation_sha256": "ecef28eecc0762d338a6a3e145e59844b91afbba06eea551354a4b6ae6d400e0"
   },
   "basketball_28.npz": {
    "shard": 0,
    "index": 13,
-   "depth_scale": 5.385164272055742
+   "depth_scale": 5.385164272055742,
+   "annotation_sha256": "52d17927e8271e60e6ef285486fb00dd993c46977e6a825417f80149d7da7da2"
   },
   "basketball_7.npz": {
    "shard": 0,
    "index": 14,
-   "depth_scale": 6.411287180367709
+   "depth_scale": 6.411287180367709,
+   "annotation_sha256": "71c0df874ac42f0f2bfc346ee44348c35bd15cbe8f1c737d3fdc75dc32d8cea7"
   },
   "boxes_1.npz": {
    "shard": 0,
    "index": 15,
-   "depth_scale": 6.570196977520355
+   "depth_scale": 6.570196977520355,
+   "annotation_sha256": "0a6b83e62b3fb93817bf5d31046d3210ee2a7bea462dcc2ecc2d67e42b148fa7"
   },
   "boxes_13.npz": {
    "shard": 0,
    "index": 16,
-   "depth_scale": 4.45607582543853
+   "depth_scale": 4.45607582543853,
+   "annotation_sha256": "3aba1128a7062d8ac009fda613acba948cd2cc4e917466e3dead3e26fcfb3696"
   },
   "boxes_14.npz": {
    "shard": 0,
    "index": 17,
-   "depth_scale": 7.334048193615843
+   "depth_scale": 7.334048193615843,
+   "annotation_sha256": "eff4312b8f5390b00c1f5b36324f693b7325e807a0b9d2782a0f71de97929aa2"
   },
   "boxes_16.npz": {
    "shard": 0,
    "index": 18,
-   "depth_scale": 6.610007013081584
+   "depth_scale": 6.610007013081584,
+   "annotation_sha256": "2e5e6158883df620ce0120283c3304daa87f510f05f1e42abef0da0002b5ea91"
   },
   "boxes_18.npz": {
    "shard": 0,
    "index": 19,
-   "depth_scale": 5.978727002105266
+   "depth_scale": 5.978727002105266,
+   "annotation_sha256": "8e3604df2ff8982e322f8cc0fc4826b3f894dbe2526140b0e7529111cea87b32"
   },
   "boxes_2.npz": {
    "shard": 0,
    "index": 20,
-   "depth_scale": 4.252088502396003
+   "depth_scale": 4.252088502396003,
+   "annotation_sha256": "d178f9e3f4ed7339d2efe5a21f1bbbca40b0d2237774944efb43ac8982c0ac9d"
   },
   "boxes_20.npz": {
    "shard": 0,
    "index": 21,
-   "depth_scale": 2.996957422227232
+   "depth_scale": 2.996957422227232,
+   "annotation_sha256": "874e3f2eb82958758482c9b27d90e1db529d1b88e71fb58df9b4eb006025a380"
   },
   "boxes_21.npz": {
    "shard": 0,
    "index": 22,
-   "depth_scale": 3.5026713074160347
+   "depth_scale": 3.5026713074160347,
+   "annotation_sha256": "b03a17751ee1c4f697a23fafa1ed8e6999e3180973a3edf3bacb41b50608cdd1"
   },
   "boxes_23.npz": {
    "shard": 0,
    "index": 23,
-   "depth_scale": 6.3875556501246304
+   "depth_scale": 6.3875556501246304,
+   "annotation_sha256": "59c5a24d8aff0aba7dd1bec50c35275da9c63762fbac05c74a2d3a518624a52b"
   },
   "boxes_24.npz": {
    "shard": 0,
    "index": 24,
-   "depth_scale": 2.9255160821676127
+   "depth_scale": 2.9255160821676127,
+   "annotation_sha256": "99076d3577b74db5a7c5eaf11e42c2853a0c4486f1b15b1ee6f81a3bf912a6ea"
   },
   "boxes_25.npz": {
    "shard": 0,
    "index": 25,
-   "depth_scale": 5.378958470177351
+   "depth_scale": 5.378958470177351,
+   "annotation_sha256": "a2d5ac6a980b26ba877f0375777d93a17c0166d49397cc545092156f13c4b6d4"
   },
   "boxes_3.npz": {
    "shard": 1,
    "index": 0,
-   "depth_scale": 5.188163714382036
+   "depth_scale": 5.188163714382036,
+   "annotation_sha256": "32004548a1628426f5eec5371ca76dd9541f096c0e255333422efaea7c1b2cf5"
   },
   "boxes_4.npz": {
    "shard": 1,
    "index": 1,
-   "depth_scale": 6.026238441288768
+   "depth_scale": 6.026238441288768,
+   "annotation_sha256": "afc1b480dcad9999415d3d9670269b016ae0199dce5fe742058d0bc4fbe303df"
   },
   "boxes_8.npz": {
    "shard": 1,
    "index": 2,
-   "depth_scale": 6.353604923282657
+   "depth_scale": 6.353604923282657,
+   "annotation_sha256": "ac25e3fb348a0a716afce5a084f8b841e48d975a0ccf7b3372f62aed87ad0cb2"
   },
   "boxes_9.npz": {
    "shard": 1,
    "index": 3,
-   "depth_scale": 6.01296505744957
+   "depth_scale": 6.01296505744957,
+   "annotation_sha256": "a371bc4c1f4dcf8df0217a49dbe01b337f15b7db9641880425f1022cc131fcb0"
   },
   "football_11.npz": {
    "shard": 1,
    "index": 4,
-   "depth_scale": 4.442364984048994
+   "depth_scale": 4.442364984048994,
+   "annotation_sha256": "c4a568479495dee45b9f223b2c82fd26d44644c183f0a669cc50351bf2aacff5"
   },
   "football_12.npz": {
    "shard": 1,
    "index": 5,
-   "depth_scale": 3.3845778018295314
+   "depth_scale": 3.3845778018295314,
+   "annotation_sha256": "ec28cfcba4022bfd758ba09842441c27088105521892218b76b5de2aec702493"
   },
   "football_13.npz": {
    "shard": 1,
    "index": 6,
-   "depth_scale": 5.9893954705638475
+   "depth_scale": 5.9893954705638475,
+   "annotation_sha256": "1ead4af30fc48522bed65313b1af834e38f409e43b169d81a4a041cf6b5817ae"
   },
   "football_17.npz": {
    "shard": 1,
    "index": 7,
-   "depth_scale": 5.079528657350773
+   "depth_scale": 5.079528657350773,
+   "annotation_sha256": "737417d3942c28ca383db80077a6af73781d4cb1669342abc9c2b1f55deec4bd"
   },
   "football_18.npz": {
    "shard": 1,
    "index": 8,
-   "depth_scale": 5.654771217511253
+   "depth_scale": 5.654771217511253,
+   "annotation_sha256": "53a099d49a2e28bf12fb00969d08fdf29a59cfe2781da8b7349b95f424f6cf57"
   },
   "football_2.npz": {
    "shard": 1,
    "index": 9,
-   "depth_scale": 4.5378095417012165
+   "depth_scale": 4.5378095417012165,
+   "annotation_sha256": "43aeae77bd58ae806aa98f02844ef4daf8bc6d0286f2b75fd67b0fc321807b3e"
   },
   "football_20.npz": {
    "shard": 1,
    "index": 10,
-   "depth_scale": 2.823634688826519
+   "depth_scale": 2.823634688826519,
+   "annotation_sha256": "b45d15b84848ee4bff558a18dd0d493955838df59c12ad73ba30978b2087d0df"
   },
   "football_23.npz": {
    "shard": 1,
    "index": 11,
-   "depth_scale": 3.201811145487197
+   "depth_scale": 3.201811145487197,
+   "annotation_sha256": "98fae452751aead9b8b4f42d1db26a46401fdc6134594f257e5aa384983fa407"
   },
   "football_24.npz": {
    "shard": 1,
    "index": 12,
-   "depth_scale": 2.7345712523630845
+   "depth_scale": 2.7345712523630845,
+   "annotation_sha256": "3d7214b15a51b2426e11b8c1f8176675c105c1aa6f1e54055a2bbdb2dbda0ddb"
   },
   "football_25.npz": {
    "shard": 1,
    "index": 13,
-   "depth_scale": 5.158859932024967
+   "depth_scale": 5.158859932024967,
+   "annotation_sha256": "7f5c1a8c492af441197930eb236615abf8f2a33593ea07db4a147f3d36f89d39"
   },
   "football_28.npz": {
    "shard": 1,
    "index": 14,
-   "depth_scale": 6.833208442914604
+   "depth_scale": 6.833208442914604,
+   "annotation_sha256": "4eca03442a05daebf68d8bda45200f0b8f6d38e71ec452f2bfd35d86d764ecee"
   },
   "football_4.npz": {
    "shard": 1,
    "index": 15,
-   "depth_scale": 5.797473925208538
+   "depth_scale": 5.797473925208538,
+   "annotation_sha256": "a0cf741b024738085a7befbb2a74a66c5f289572374187e87f7fdd1b79871f6d"
   },
   "football_5.npz": {
    "shard": 1,
    "index": 16,
-   "depth_scale": 2.736243018371492
+   "depth_scale": 2.736243018371492,
+   "annotation_sha256": "5a87e2d6f26ddfbd345c0fa9bba506b211db74f9ceb84085eb17414fa799489d"
   },
   "football_6.npz": {
    "shard": 1,
    "index": 17,
-   "depth_scale": 6.281542073857582
+   "depth_scale": 6.281542073857582,
+   "annotation_sha256": "cf8d6bc3ceb5a611155a3f8ea7a9b21b1d2e99b197ac0353f8222370e492cb10"
   },
   "football_8.npz": {
    "shard": 1,
    "index": 18,
-   "depth_scale": 2.8782002633886488
+   "depth_scale": 2.8782002633886488,
+   "annotation_sha256": "9291b8ff487ec35e0abc77483bb9f8393905e7460ddee5abc8a7a5f01ebe2897"
   },
   "football_9.npz": {
    "shard": 1,
    "index": 19,
-   "depth_scale": 5.0418449401855465
+   "depth_scale": 5.0418449401855465,
+   "annotation_sha256": "922a7175cf49d82c35d64241d3885c7b39a43e4ca012ac517dea98746ffa202a"
   },
   "juggle_1.npz": {
    "shard": 1,
    "index": 20,
-   "depth_scale": 6.096003188855954
+   "depth_scale": 6.096003188855954,
+   "annotation_sha256": "4cd088909127fa2a429f1770176ac727f507adcdac26d4452e29a79b1af58f8b"
   },
   "juggle_11.npz": {
    "shard": 1,
    "index": 21,
-   "depth_scale": 5.320968303246786
+   "depth_scale": 5.320968303246786,
+   "annotation_sha256": "ee2994d995cb0d4f18e8bcff546bf0c404cd0e4171df00e33b1cf53841efe6bd"
   },
   "juggle_12.npz": {
    "shard": 1,
    "index": 22,
-   "depth_scale": 4.9843480003807406
+   "depth_scale": 4.9843480003807406,
+   "annotation_sha256": "33aee6cf595d1af793ddda230031efeee2b523adad50921abea2cb4a697065f3"
   },
   "juggle_13.npz": {
    "shard": 1,
    "index": 23,
-   "depth_scale": 5.108830516161938
+   "depth_scale": 5.108830516161938,
+   "annotation_sha256": "aaa5f31687a305a3500aed79f32bd69bf8f8f30e894826d13c7dcb820704645f"
   },
   "juggle_14.npz": {
    "shard": 1,
    "index": 24,
-   "depth_scale": 5.491786155386132
+   "depth_scale": 5.491786155386132,
+   "annotation_sha256": "7107ff7e5322244647bef9a837723715d30180688164494b04faa02d3b8c18da"
   },
   "juggle_16.npz": {
    "shard": 1,
    "index": 25,
-   "depth_scale": 5.908634629415183
+   "depth_scale": 5.908634629415183,
+   "annotation_sha256": "3b31a3cf5c2aa71f80d2ef4c08a4c14a9164bd694747ee956dbf69e87d059200"
   },
   "juggle_17.npz": {
    "shard": 1,
    "index": 26,
-   "depth_scale": 5.415619279277997
+   "depth_scale": 5.415619279277997,
+   "annotation_sha256": "9dcbdbd77979e3867736718356485448582680dafa486798d3357c7fd4949a46"
   },
   "juggle_18.npz": {
    "shard": 2,
    "index": 0,
-   "depth_scale": 5.67341334484186
+   "depth_scale": 5.67341334484186,
+   "annotation_sha256": "72afc203d6779dc4be49e3a117f82cb732ff37d244c12e749c971d51a52be7bb"
   },
   "juggle_19.npz": {
    "shard": 2,
    "index": 1,
-   "depth_scale": 6.18099410554092
+   "depth_scale": 6.18099410554092,
+   "annotation_sha256": "6389a8b273f3d9b6a513766096fb622953fa2b94176c39006ceb941352c9bc5a"
   },
   "juggle_2.npz": {
    "shard": 2,
    "index": 2,
-   "depth_scale": 5.370300414385839
+   "depth_scale": 5.370300414385839,
+   "annotation_sha256": "f492775098ff67c20aeca0ba1642bbaba06ad8784c2dbda92ee0a06b614d0281"
   },
   "juggle_20.npz": {
    "shard": 2,
    "index": 3,
-   "depth_scale": 4.589181095708
+   "depth_scale": 4.589181095708,
+   "annotation_sha256": "374b587592366176124dea92cdb2a0cc712a47a39e0abf9cc5d6a4941e964d64"
   },
   "juggle_21.npz": {
    "shard": 2,
    "index": 4,
-   "depth_scale": 4.75396916823002
+   "depth_scale": 4.75396916823002,
+   "annotation_sha256": "31cf2a91ddaf70bc19bc8bbc63f8adae55b29a291edceb32471364c6bf5cbe83"
   },
   "juggle_23.npz": {
    "shard": 2,
    "index": 5,
-   "depth_scale": 5.446690713205645
+   "depth_scale": 5.446690713205645,
+   "annotation_sha256": "c3f33e9c62c77adb83db9ab629da9ead6ed817115b8b408094d4a5b4eb8cf873"
   },
   "juggle_24.npz": {
    "shard": 2,
    "index": 6,
-   "depth_scale": 4.4404568735783645
+   "depth_scale": 4.4404568735783645,
+   "annotation_sha256": "986fd56caaa15c78f23ba4ce6d62862ef9352869f067eceb7088d1495e9c22cc"
   },
   "juggle_25.npz": {
    "shard": 2,
    "index": 7,
-   "depth_scale": 4.979236477825214
+   "depth_scale": 4.979236477825214,
+   "annotation_sha256": "fd26cff63ef56403160330e77a0b3e0558faec27809b71327d790478618ae0a8"
   },
   "juggle_26.npz": {
    "shard": 2,
    "index": 8,
-   "depth_scale": 4.3960463255076405
+   "depth_scale": 4.3960463255076405,
+   "annotation_sha256": "2268b5244d9342519a061e4acc9b1cb9f48187ef2f5c7990da33e3bcaee12252"
   },
   "juggle_27.npz": {
    "shard": 2,
    "index": 9,
-   "depth_scale": 5.672428139991544
+   "depth_scale": 5.672428139991544,
+   "annotation_sha256": "b4e883f6ca0594784b1104da44c766b6ec5951fcc06e680e01f4ae70c324e5e4"
   },
   "juggle_28.npz": {
    "shard": 2,
    "index": 10,
-   "depth_scale": 4.980751562772738
+   "depth_scale": 4.980751562772738,
+   "annotation_sha256": "a5726718f0d01810b105f3ad20dcbe132aa867b30b5e9640d4acd400cdb1e0bb"
   },
   "juggle_29.npz": {
    "shard": 2,
    "index": 11,
-   "depth_scale": 4.964510540986181
+   "depth_scale": 4.964510540986181,
+   "annotation_sha256": "58f89768a0a9b04311c446e0d9b2d22127ff8f029030d460580b4597738540a6"
   },
   "juggle_3.npz": {
    "shard": 2,
    "index": 12,
-   "depth_scale": 5.430526532421479
+   "depth_scale": 5.430526532421479,
+   "annotation_sha256": "7fee602b096f713fbbc3856260090bc1f1726106695a9d3781d4849e626c16de"
   },
   "juggle_6.npz": {
    "shard": 2,
    "index": 13,
-   "depth_scale": 5.852153109541029
+   "depth_scale": 5.852153109541029,
+   "annotation_sha256": "07a6f18109d016c2cf5d83e84c97f4342b035dfe528c42d709a3c5cff5223cac"
   },
   "softball_1.npz": {
    "shard": 2,
    "index": 14,
-   "depth_scale": 5.8680321121189145
+   "depth_scale": 5.8680321121189145,
+   "annotation_sha256": "f69cd19a081f3cf831ed508af5403d745d57f5a786df3f7d172408228c6fb0b7"
   },
   "softball_11.npz": {
    "shard": 2,
    "index": 15,
-   "depth_scale": 6.40076728205838
+   "depth_scale": 6.40076728205838,
+   "annotation_sha256": "aa8d5b307b2534609c812c3a29c3da914b9054bc65747d4b614306b4bb7623d1"
   },
   "softball_12.npz": {
    "shard": 2,
    "index": 16,
-   "depth_scale": 3.8156747040595222
+   "depth_scale": 3.8156747040595222,
+   "annotation_sha256": "a82074c69d5cbd10bee8d58d6d3adcaf5bb357b4f427761fb58a07f0e4755bce"
   },
   "softball_13.npz": {
    "shard": 2,
    "index": 17,
-   "depth_scale": 5.315100811804605
+   "depth_scale": 5.315100811804605,
+   "annotation_sha256": "af1126d3e936ae70ae2ed3e8f48500e53eaae1f354b7117d7966550960be7711"
   },
   "softball_16.npz": {
    "shard": 2,
    "index": 18,
-   "depth_scale": 6.486925799644333
+   "depth_scale": 6.486925799644333,
+   "annotation_sha256": "8b284b5a21f1caad3e7c87ca69edf4813b1c78701443003b521e7f7e7c51efcc"
   },
   "softball_17.npz": {
    "shard": 2,
    "index": 19,
-   "depth_scale": 6.439500482548494
+   "depth_scale": 6.439500482548494,
+   "annotation_sha256": "e20ded331b445c07e0381f95511b2bb2a4a8cc8bb0ecf7351ee703d7e14c886d"
   },
   "softball_18.npz": {
    "shard": 2,
    "index": 20,
-   "depth_scale": 4.860405436832271
+   "depth_scale": 4.860405436832271,
+   "annotation_sha256": "61cc890fb8a0e87c522391cfbac53a229a68ee2b6907a1cf6985816db8da3525"
   },
   "softball_20.npz": {
    "shard": 2,
    "index": 21,
-   "depth_scale": 4.341829590703753
+   "depth_scale": 4.341829590703753,
+   "annotation_sha256": "411c6b79b6cbfe940d5dafb1e10aed25dd39ec909e3e1ae1d85473d1d801eb42"
   },
   "softball_22.npz": {
    "shard": 2,
    "index": 22,
-   "depth_scale": 3.8389202838672944
+   "depth_scale": 3.8389202838672944,
+   "annotation_sha256": "8ae442332f951088bc3ba6529f4e755ad41ecd53601b25debaf2ddfad502bdf3"
   },
   "softball_24.npz": {
    "shard": 2,
    "index": 23,
-   "depth_scale": 4.51014521723315
+   "depth_scale": 4.51014521723315,
+   "annotation_sha256": "8f682e6e420699222451800ca49051efda0e23649c8e0280e62d7fc4381c8721"
   },
   "softball_26.npz": {
    "shard": 2,
    "index": 24,
-   "depth_scale": 3.7095896675387183
+   "depth_scale": 3.7095896675387183,
+   "annotation_sha256": "8f366df8f19871eba7652f0f82699500af5873e32035851d0173e2c0dc728b1c"
   },
   "softball_27.npz": {
    "shard": 2,
    "index": 25,
-   "depth_scale": 6.893714727515441
+   "depth_scale": 6.893714727515441,
+   "annotation_sha256": "a3f9006665acda80fbf36273291fa52f82d3f024e47abccee784711e99e6fc8e"
   },
   "softball_28.npz": {
    "shard": 3,
    "index": 0,
-   "depth_scale": 4.740562971505659
+   "depth_scale": 4.740562971505659,
+   "annotation_sha256": "24f515ba1f8308b456fb43d39f10cc56aa630a1a45f7b215fa5fc1d23d5933bc"
   },
   "softball_29.npz": {
    "shard": 3,
    "index": 1,
-   "depth_scale": 5.996264711116692
+   "depth_scale": 5.996264711116692,
+   "annotation_sha256": "16027ac223b30fcf67d821e6ff2d15562de05486fdd056a8f5d937f761c51849"
   },
   "softball_3.npz": {
    "shard": 3,
    "index": 2,
-   "depth_scale": 4.27974798584099
+   "depth_scale": 4.27974798584099,
+   "annotation_sha256": "8d1c21875112b8e22504eeddda3d291a45612596a7a413108c65b2df0790cb5c"
   },
   "softball_4.npz": {
    "shard": 3,
    "index": 3,
-   "depth_scale": 5.099484076793242
+   "depth_scale": 5.099484076793242,
+   "annotation_sha256": "3fbd25d419e30394590e871feec02b6fa326800406500213f965de7322821ce7"
   },
   "softball_5.npz": {
    "shard": 3,
    "index": 4,
-   "depth_scale": 3.668159274949975
+   "depth_scale": 3.668159274949975,
+   "annotation_sha256": "3d0fc666e07c96d7c11032f7a35aedc9e32f40f2370fc08dfd31e1cd1c1aec50"
   },
   "softball_6.npz": {
    "shard": 3,
    "index": 5,
-   "depth_scale": 6.5717650886371555
+   "depth_scale": 6.5717650886371555,
+   "annotation_sha256": "81ddeea6318f3486660767c9c91023c39a599dc2fed58d20fccb56986bccca0b"
   },
   "softball_7.npz": {
    "shard": 3,
    "index": 6,
-   "depth_scale": 4.334230983701972
+   "depth_scale": 4.334230983701972,
+   "annotation_sha256": "60fbc491a2657087462206ee2d59202caa739c64dd8510085c859518ce9406d0"
   },
   "softball_8.npz": {
    "shard": 3,
    "index": 7,
-   "depth_scale": 6.750918829847194
+   "depth_scale": 6.750918829847194,
+   "annotation_sha256": "54ff3df98ca0a6244b8b8b08b418a7b8c9d60f8d594e0000064f148b52ebffd2"
   },
   "tennis_1.npz": {
    "shard": 3,
    "index": 8,
-   "depth_scale": 5.4679080529090465
+   "depth_scale": 5.4679080529090465,
+   "annotation_sha256": "73e97731ed7bb2282f304151e1598c7288e2389814ac595cb6eccfc03f8eefe7"
   },
   "tennis_11.npz": {
    "shard": 3,
    "index": 9,
-   "depth_scale": 5.843084289505117
+   "depth_scale": 5.843084289505117,
+   "annotation_sha256": "34b6a250c83dc350e1691024b31ca1f63053b4f7bba1982940e234c51367fa56"
   },
   "tennis_12.npz": {
    "shard": 3,
    "index": 10,
-   "depth_scale": 5.181320293629227
+   "depth_scale": 5.181320293629227,
+   "annotation_sha256": "c8ff5fc4bc8c7e0e1f475c2d3f54d5730645061c34b3f78654c6f68814c447f9"
   },
   "tennis_13.npz": {
    "shard": 3,
    "index": 11,
-   "depth_scale": 5.725274997706224
+   "depth_scale": 5.725274997706224,
+   "annotation_sha256": "f519e492f2e84a095a42a77bb361733d23773b9c21c8d36f658e154abcc6dae7"
   },
   "tennis_14.npz": {
    "shard": 3,
    "index": 12,
-   "depth_scale": 5.375831958828476
+   "depth_scale": 5.375831958828476,
+   "annotation_sha256": "2d9608e5b56b38e140da46d48c3157aec64ff3495ce761396605976694d51dc4"
   },
   "tennis_16.npz": {
    "shard": 3,
    "index": 13,
-   "depth_scale": 5.696263352310403
+   "depth_scale": 5.696263352310403,
+   "annotation_sha256": "f08c512339f0f88a952656c358c410daa5b1921d97f5517ed23aa4f1b45c8085"
   },
   "tennis_18.npz": {
    "shard": 3,
    "index": 14,
-   "depth_scale": 4.923195626153089
+   "depth_scale": 4.923195626153089,
+   "annotation_sha256": "0173a7843f1c9913b0c1e471d62d5bc8a3813c1ee7c94b4336652108ec52d177"
   },
   "tennis_19.npz": {
    "shard": 3,
    "index": 15,
-   "depth_scale": 5.9761579076167255
+   "depth_scale": 5.9761579076167255,
+   "annotation_sha256": "1b68845f922731dea89fbf81066a5323b6818332fca6584cc9010e59e1cedf15"
   },
   "tennis_20.npz": {
    "shard": 3,
    "index": 16,
-   "depth_scale": 5.316271646782668
+   "depth_scale": 5.316271646782668,
+   "annotation_sha256": "bbdbc6dac9e487d7976293a32f00913975a566af267dce30a3782f1f53e85c0c"
   },
   "tennis_21.npz": {
    "shard": 3,
    "index": 17,
-   "depth_scale": 5.634927688197845
+   "depth_scale": 5.634927688197845,
+   "annotation_sha256": "7116b41de41c473c65a112ba5e29af65e27d5da77bf2196f00e83d2881f3c93b"
   },
   "tennis_24.npz": {
    "shard": 3,
    "index": 18,
-   "depth_scale": 5.195400712340595
+   "depth_scale": 5.195400712340595,
+   "annotation_sha256": "0d9ecbe5cf8b1d00af5c45179945df917cbc7eb1cd1b077615db2d583f75c690"
   },
   "tennis_25.npz": {
    "shard": 3,
    "index": 19,
-   "depth_scale": 5.587945586251557
+   "depth_scale": 5.587945586251557,
+   "annotation_sha256": "330e58c5851da61c434da4ce3937ec3551febf5df900dc83328d7920929a8a69"
   },
   "tennis_27.npz": {
    "shard": 3,
    "index": 20,
-   "depth_scale": 5.645399095764289
+   "depth_scale": 5.645399095764289,
+   "annotation_sha256": "02ac735694f01ac4e4362e27770eb0a28ecf926d09421a116eb8fbf0cd24c626"
   },
   "tennis_29.npz": {
    "shard": 3,
    "index": 21,
-   "depth_scale": 5.811900381189614
+   "depth_scale": 5.811900381189614,
+   "annotation_sha256": "50b28d159ac11cf73cdac982ceb0c93da652c468c3eb879ce33fbb8d94bce0bf"
   },
   "tennis_3.npz": {
    "shard": 3,
    "index": 22,
-   "depth_scale": 4.706129643882181
+   "depth_scale": 4.706129643882181,
+   "annotation_sha256": "4eec298f8de63d34dc7a5f7657a7c0d08687688b6a471250630efeb08da234b3"
   },
   "tennis_6.npz": {
    "shard": 3,
    "index": 23,
-   "depth_scale": 6.346652639850583
+   "depth_scale": 6.346652639850583,
+   "annotation_sha256": "5980b251ba27d93bdd766c063da33649c4589c67d7a84f38c702dd00fedf8301"
   },
   "tennis_7.npz": {
    "shard": 3,
    "index": 24,
-   "depth_scale": 5.356402566362539
+   "depth_scale": 5.356402566362539,
+   "annotation_sha256": "974d91300369cf2977a9e2111cbd16fe08ae74239943a915b3e278ab5aab9998"
   },
   "tennis_8.npz": {
    "shard": 3,
    "index": 25,
-   "depth_scale": 5.58883980490675
+   "depth_scale": 5.58883980490675,
+   "annotation_sha256": "ba687c2d8be0ade2b55bc7cc2540da9775ff6fbe371032fdd8252a7b7dfd576d"
   },
   "tennis_9.npz": {
    "shard": 3,
    "index": 26,
-   "depth_scale": 4.712475235923001
+   "depth_scale": 4.712475235923001,
+   "annotation_sha256": "5081b73322711c16d578534a8bafb9c81094310d96d8285e981e73c50dd26f89"
   }
  },
  "samples": [
