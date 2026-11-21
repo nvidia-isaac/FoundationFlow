@@ -6,6 +6,9 @@ FoundationFlow estimates dense 3D scene flow from two RGB-D frames. A single mod
 simulated data, transfers zero-shot to driving, animation, egocentric video, human motion, and real
 robot manipulation.
 
+[Model on Hugging Face](https://huggingface.co/nvidia/FoundationFlow) |
+[FFSD dataset on Hugging Face](https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset)
+
 ## Abstract
 
 Scene flow for embodied systems has to be precise, metric, and generalizable. Currently, no method
@@ -136,7 +139,8 @@ python -m eval.kitti                                        # a single benchmark
 ## Training data
 
 The model was trained on FlyingThings3D, Monkaa, Driving, Virtual KITTI 2, Sintel, and the
-FoundationFlow Synthetic Dataset (FFSD), rendered in Isaac Sim. This repository provides inference
+[FoundationFlow Synthetic Dataset (FFSD)](https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset),
+rendered in Isaac Sim. This repository provides inference
 and evaluation only.
 
 ## License
