@@ -4,7 +4,7 @@ FoundationFlow is evaluated zero-shot on six benchmarks. None of them is used fo
 checkpoint selection, so every number is out-of-distribution (OOD). Every method receives the same
 input depth. Every benchmark is scored with the same released weights, iterations, and camera-motion
 fusion. Only the depth unit scale differs between room-scale, animation, and driving scenes (see
-the [main README](../README.md)).
+[Depth scale](#depth-scale)).
 
 | Benchmark | Domain | Pairs | Input depth | Scored pixels | Metrics | Page |
 |---|---|---:|---|---|---|---|
@@ -22,6 +22,17 @@ expected directory layout, the command, and the reference numbers.
 KITTI and Spring are scored on training frames, because their test servers do not report this
 protocol. The Spring numbers use the training split, left camera, forward flow, and estimated
 disparity, so they are not comparable to the Spring leaderboard.
+
+## Depth scale
+
+The network works in depth units of `depth_scale` per meter. These are the values behind the
+paper's numbers:
+
+| Scenes | `depth_scale` | Paper benchmarks |
+|---|---|---|
+| Indoor, tabletop, room scale (default) | `2.0` | ADT-Flow, Dynamic Replica, Panoptic Studio, DROID-Flow |
+| Animation (Spring) | `2.31` (`0.15` per unit of `f/disparity`, baseline 0.065 m) | Spring |
+| Driving | `0.19` (`0.1` per unit of `f/disparity`, baseline 0.54 m) | KITTI |
 
 ## Rebuilding the benchmarks
 

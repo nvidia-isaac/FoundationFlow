@@ -100,14 +100,10 @@ paper), which only changes the inverse-depth change.
 
 ### Depth scale
 
-The network works in depth units of `depth_scale` per meter (default `2.0`). Use the value for the
-kind of scene you run on. These are the values behind the paper's numbers:
-
-| Scenes | `depth_scale` | Paper benchmarks |
-|---|---|---|
-| Indoor, tabletop, room scale (default) | `2.0` | ADT-Flow, Dynamic Replica, Panoptic Studio, DROID-Flow |
-| Animation (Spring) | `2.31` (`0.15` per unit of `f/disparity`, baseline 0.065 m) | Spring |
-| Driving | `0.19` (`0.1` per unit of `f/disparity`, baseline 0.54 m) | KITTI |
+The network works in depth units of `depth_scale` per meter. Use the default `2.0` for indoor,
+tabletop and room-scale scenes, and about `0.19` for driving scenes. A wrong value degrades the
+results without any error. The values used for each benchmark are in
+[eval/README.md](eval/README.md#depth-scale).
 
 ## Results
 
