@@ -7,7 +7,7 @@ digital-twin fit. People move by the skinned mocap skeleton, which is pseudo gro
 (about 1.3 px of effective error), so the human region is a diagnostic only. FoundationFlow never
 trains on ADT, so this is an out-of-distribution benchmark.
 
-- 7 physical captures (`splits/adt_flow.json`), 630 source pairs at gaps of 1, 3 and 6 frames
+- 7 physical captures (`eval/splits/adt_flow.json`), 630 source pairs at gaps of 1, 3 and 6 frames
   (33, 100 and 200 ms), 512x512 pinhole frames.
 - A whole-sample quality gate on the human labels keeps **536 pairs** (194 / 175 / 167 per gap).
   The resulting cache is `adt_flow`.
@@ -60,7 +60,7 @@ warnings are harmless.
 
 3. Apply the human-quality gate. It writes a new directory with the 536 retained pairs,
    `human_quality_report.json` and a manifest that pins the retained membership. The evaluation stops
-   if the retained pairs differ from `splits/adt_flow_membership.json` (536 kept, 94 rejected).
+   if the retained pairs differ from `eval/splits/adt_flow_membership.json` (536 kept, 94 rejected).
 
    ```bash
    python -m data_tools.adt_flow.filter_cache

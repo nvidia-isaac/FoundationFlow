@@ -15,7 +15,7 @@ monocular and up to scale; each video's depth is scaled once by the median ratio
 of track depth to MegaSaM depth at the visible track pixels of every frame, so
 EPE3D is in metres. EPE2D does not depend on that scale.
 
-The split is committed (``splits/panoptic_studio.json``). It pins each video's TAPVid-3D
+The split is committed (``eval/splits/panoptic_studio.json``). It pins each video's TAPVid-3D
 annotations (release rc5) by hash, its MegaSaM shard file and the per-video depth scale::
 
     python -m eval.panoptic_studio --out outputs/panoptic_studio.json
@@ -55,7 +55,7 @@ HEAD_DEPTH_SCALE = 0.2
 MOTION_STRATA = ((0.0, 2.0), (2.0, 10.0), (10.0, float("inf")))
 MODEL_NAME = "foundationflow"
 DATA = DATA_ROOT / "panoptic_studio"
-SPLIT = REPO_ROOT / "splits" / "panoptic_studio.json"
+SPLIT = REPO_ROOT / "eval" / "splits" / "panoptic_studio.json"
 
 
 def _project(points: np.ndarray, fx_fy_cx_cy: np.ndarray) -> np.ndarray:

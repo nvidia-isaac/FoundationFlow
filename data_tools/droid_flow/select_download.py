@@ -3,7 +3,7 @@
 
 """Download the raw files of the benchmark's pinned DROID episodes.
 
-The episodes (splits/droid_flow_episodes.json) are successful episodes whose two external cameras
+The episodes (eval/splits/droid_flow_episodes.json) are successful episodes whose two external cameras
 both have an IoU quality metric of at least 0.85 in DROID's post-release calibration, one per
 scene, with their calibration and factory stereo baselines recorded. Downloads go over HTTPS from
 the public raw bucket into $FOUNDATIONFLOW_DATA/droid_flow, which also gets bench_episodes.json.
@@ -19,7 +19,7 @@ from pathlib import Path
 from data_tools.droid_flow import DEFAULT_ROOT, EPISODES
 
 BUCKET = 'https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1'
-EPISODE_LIST = Path(__file__).resolve().parents[2] / 'splits' / 'droid_flow_episodes.json'
+EPISODE_LIST = Path(__file__).resolve().parents[2] / 'eval' / 'splits' / 'droid_flow_episodes.json'
 
 
 def _https(url):

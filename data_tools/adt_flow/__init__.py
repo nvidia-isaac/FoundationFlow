@@ -9,4 +9,4 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 # Benchmarks live under $FOUNDATIONFLOW_DATA (default: <repo>/data).
 DATA_ROOT = Path(os.environ.get("FOUNDATIONFLOW_DATA", REPO_ROOT / "data"))
-SPLIT_PATH = REPO_ROOT / "splits" / "adt_flow.json"
+SPLIT_PATH = REPO_ROOT / "eval" / "splits" / "adt_flow.json"

@@ -49,7 +49,7 @@ REGIONS = ("robot_moving", "robot", "background")
 MODEL_NAME = "foundationflow"
 ROOT = DATA_ROOT / "droid_flow"
 VERSION = "bench"
-REFERENCE_QC = REPO_ROOT / "splits" / "droid_flow_qc.json"
+REFERENCE_QC = REPO_ROOT / "eval" / "splits" / "droid_flow_qc.json"
 
 
 def sha256_file(path: Path) -> str:

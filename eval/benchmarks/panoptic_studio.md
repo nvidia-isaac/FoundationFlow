@@ -9,7 +9,7 @@ FoundationFlow never trains on Panoptic Studio, so this is an out-of-distributio
 - All 106 videos of TAPVid-3D's `full_eval` Panoptic Studio split, 640x360 frames, with the
   annotations of TAPVid-3D release rc5.
 - Source frames at fractions 0.1, 0.3, 0.5, 0.7 and 0.9 of each video's valid range, at gaps of
-  1, 3 and 6 frames: **1,590 pairs**, no motion-based selection (`splits/panoptic_studio.json`).
+  1, 3 and 6 frames: **1,590 pairs**, no motion-based selection (`eval/splits/panoptic_studio.json`).
 - Ground truth is sparse: the tracks visible and inside the image in both frames, 342,228 points.
   GT 2D flow is the difference of the projected tracks, GT 3D flow the difference of the
   camera-frame tracks (metres). The rc5 tracks reproject onto the released query points to
@@ -64,7 +64,7 @@ MegaSaM is the slow step: about 4 minutes and 10-19 GB of GPU memory per video.
    pixels, and resizes the depth back to 640x360 bilinearly. A video without `output.npz`
    ran out of GPU memory; rerun it with fewer processes on the GPU.
 
-Both commands use `$FOUNDATIONFLOW_DATA/panoptic_studio` (default `data/panoptic_studio`). The split, `splits/panoptic_studio.json`, is committed: it pins the pairs
+Both commands use `$FOUNDATIONFLOW_DATA/panoptic_studio` (default `data/panoptic_studio`). The split, `eval/splits/panoptic_studio.json`, is committed: it pins the pairs
 and point counts (the evaluation fails on any mismatch), the annotations, and the per-video depth
 scale computed from our MegaSaM depth.
 

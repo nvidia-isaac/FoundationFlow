@@ -26,7 +26,7 @@ disparity, so they are not comparable to the Spring leaderboard.
 ## Rebuilding the benchmarks
 
 The evaluation data is not redistributed. Each benchmark is rebuilt from its public source with
-`data_tools/`, following its page; the files in `splits/` pin what is scored, and an evaluation
+`data_tools/`, following its page; the files in `eval/splits/` pin what is scored, and an evaluation
 stops if the rebuilt data differs. Run everything from the repository root after
 `pip install -e ".[eval]"`. Our rebuild on one RTX 6000 Ada:
 

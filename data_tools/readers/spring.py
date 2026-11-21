@@ -17,7 +17,7 @@ from data_tools.io import flow as flow_IO
 DEPTH_SCALE = 0.15
 
 # The 90 evaluated (scene, frame) pairs: 10 per scene over 9 scenes; 26 and 27 carry large motion.
-SPRING_SPLIT = Path(__file__).resolve().parents[2] / "splits" / "spring.json"
+SPRING_SPLIT = Path(__file__).resolve().parents[2] / "eval" / "splits" / "spring.json"
 
 
 class SpringSceneFlowDataset(data.Dataset):
@@ -30,7 +30,7 @@ class SpringSceneFlowDataset(data.Dataset):
     ``disp_path`` is a tree ``<disp_path>/train/<scene>/disp1_left/disp1_left_XXXX.dsp5``
     of 1920x1080 estimated input disparity.
 
-    Samples are the pairs of ``splits/spring.json``.
+    Samples are the pairs of ``eval/splits/spring.json``.
     """
 
     def __init__(self, root, disp_path):

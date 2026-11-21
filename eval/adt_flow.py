@@ -49,9 +49,9 @@ warnings.filterwarnings("ignore")
 DEPTH_MUL = 10.0     # ADT is indoor 0.4-4 m; the model expects ~1-20 after the 0.2 scale
 DEPTH_SCALE = 0.2
 
-SPLIT_PATH = REPO_ROOT / "splits" / "adt_flow.json"
+SPLIT_PATH = REPO_ROOT / "eval" / "splits" / "adt_flow.json"
 # Pairs the paper's quality gate kept; a different projectaria_tools could change them silently.
-MEMBERSHIP_PATH = REPO_ROOT / "splits" / "adt_flow_membership.json"
+MEMBERSHIP_PATH = REPO_ROOT / "eval" / "splits" / "adt_flow_membership.json"
 
 
 def aria_rgb_to_reader_tensor(image: np.ndarray) -> torch.Tensor:

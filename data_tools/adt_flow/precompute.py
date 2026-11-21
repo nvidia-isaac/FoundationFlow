@@ -5,7 +5,7 @@
 
     python -m data_tools.adt_flow.precompute   # $FOUNDATIONFLOW_DATA/adt_raw -> adt_flow_unfiltered
 
-Every pair listed in ``splits/adt_flow.json`` is generated through ``ADTSequence`` and checked against
+Every pair listed in ``eval/splits/adt_flow.json`` is generated through ``ADTSequence`` and checked against
 the timestamps and mask sizes recorded in the split, so a changed dataset or gate fails
 loudly instead of producing a different benchmark under the same name. The cache stores
 projective flow as ``(du, dv, 1/Z1 - 1/Z0)`` in the scaled depth space consumed by the

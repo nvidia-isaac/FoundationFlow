@@ -7,7 +7,7 @@ depth estimation. No FoundationFlow training source contains Dynamic Replica.
 
 - All 20 left-camera `valid` sequences, gaps of 1, 3 and 6 frames (30 fps). Ten source frames per
   sequence and gap, evenly spaced over frames 10..T-11-gap, with no selection by motion: **600
-  pairs** (`splits/dynamic_replica.json`).
+  pairs** (`eval/splits/dynamic_replica.json`).
 - Native 1280x720 frames; both frames' rendered depth is given to the model.
 
 ## Ground truth and scored pixels
@@ -48,7 +48,7 @@ CRC-32.
 
    ```bash
    python -m data_tools.dynamic_replica build
-   cmp data/dynamic_replica/dynamic_replica.json splits/dynamic_replica.json
+   cmp data/dynamic_replica/dynamic_replica.json eval/splits/dynamic_replica.json
    ```
 
 Both steps read and write under `$FOUNDATIONFLOW_DATA` (default `data/`).
@@ -61,7 +61,7 @@ data/dynamic-replica-valid-slim/
   <sequence>_left/trajectories/000000.pth ...    # 20 sequences x 300 frames
   <sequence>_left/depths/<sequence>_left_0000.geometric.png ...
 data/dynamic_replica/
-  dynamic_replica.json                            # identical to splits/
+  dynamic_replica.json                            # identical to eval/splits/
   gt/<sequence>_<frame:04d>_g<gap>.npz            # 600 files
 ```
 

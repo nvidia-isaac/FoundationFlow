@@ -6,7 +6,7 @@ from its measured joint states and calibrated cameras, not from images, so it fa
 method. No evaluated model trains on DROID, so every number is out-of-distribution. It tests
 articulated rigid motion at close range, with real motion blur and lab-to-lab camera setups.
 
-- 61 episodes from 9 labs (`splits/droid_flow_episodes.json`), the two fixed external
+- 61 episodes from 9 labs (`eval/splits/droid_flow_episodes.json`), the two fixed external
   ZED 2 cameras, rectified 1280x720 left images.
 - One pair per camera at each gap of 1, 3 and 6 frames at 15 Hz (67, 200, 400 ms): 360 pairs, of
   which **355 pass the camera check** and are scored (118 / 118 / 119 per gap).
@@ -81,7 +81,7 @@ python -m data_tools.droid_flow.review --version bench
 ```
 
 **Checking a build.** The evaluation compares your `bench_qc.json` with the paper's
-(`splits/droid_flow_qc.json`). It stops if the pairs or QC verdicts differ, and otherwise reports
+(`eval/splits/droid_flow_qc.json`). It stops if the pairs or QC verdicts differ, and otherwise reports
 how many pairs have other valid-pixel counts. Our rebuild on another machine had the same pairs
 and verdicts and matched the metrics except EPE3D (3.260 vs 3.264 mm).
 

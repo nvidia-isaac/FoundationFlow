@@ -36,7 +36,7 @@ number.
    done
    ```
 
-   The evaluated pairs are in `splits/spring.json`; a missing file stops the evaluation.
+   The evaluated pairs are in `eval/splits/spring.json`; a missing file stops the evaluation.
 
 3. Compute the FoundationStereo input disparity for the 9 evaluation scenes (only the frames the
    evaluation reads). This needs a

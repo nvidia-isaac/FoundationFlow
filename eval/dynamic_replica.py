@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
 
-"""Dynamic Replica scene flow on the valid split (``splits/dynamic_replica.json``).
+"""Dynamic Replica scene flow on the valid split (``eval/splits/dynamic_replica.json``).
 
     python -m eval.dynamic_replica --out outputs/dynamic_replica.json
 
@@ -45,7 +45,7 @@ DEPTH_INPUT_MULTIPLIER = 10.0
 HEAD_DEPTH_SCALE = 0.2
 STRATA = {"lt2px": (0.0, 2.0), "2to10px": (2.0, 10.0), "gt10px": (10.0, np.inf)}
 EPE3D_THRESHOLD_M = 0.01
-SPLIT = REPO_ROOT / "splits" / "dynamic_replica.json"
+SPLIT = REPO_ROOT / "eval" / "splits" / "dynamic_replica.json"
 SLIM_ROOT = DATA_ROOT / "dynamic-replica-valid-slim"
 CACHE_ROOT = DATA_ROOT / "dynamic_replica"
 MODEL_NAME = "foundationflow"
