@@ -46,3 +46,6 @@ include = ["foundationflow*"]
 
 [tool.setuptools.package-data]
 foundationflow = ["configs/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
