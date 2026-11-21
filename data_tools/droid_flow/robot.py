@@ -6,7 +6,7 @@
 `Robot.pose(joints, gripper)` returns world-frame (robot base) triangle meshes of every visual
 geom, so the same triangles at two time steps give each surface point's 3D motion. The models are
 MuJoCo Menagerie's `franka_fr3` and `robotiq_2f85` directories, copied under
-`<droid_flow root>/robot/` (see docs/benchmarks/droid_flow.md).
+`<droid_flow root>/robot/` (see eval/benchmarks/droid_flow.md).
 """
 
 import mujoco

@@ -5,7 +5,7 @@
 
 Runs the six benchmark evaluations with the released checkpoint and compares
 every number with the paper. Benchmarks are read from their default locations
-under $FOUNDATIONFLOW_DATA (default: data/), see docs/benchmarks/.
+under $FOUNDATIONFLOW_DATA (default: data/), see eval/benchmarks/.
 
 Each benchmark must score the paper's number of pairs, and each number must be
 within TOLERANCE of the paper's.
@@ -48,7 +48,7 @@ PAIRS = {
     "panoptic_studio": 1590,
     "droid_flow": 355,
 }
-# Spread measured when rebuilding each benchmark from public data (docs/evaluation.md).
+# Spread measured when rebuilding each benchmark from public data (eval/README.md).
 TOLERANCE = {
     "kitti": (0.03, 0.03, 0.03),
     "spring": (0.02, 0.02, 0.02),

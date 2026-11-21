@@ -13,7 +13,7 @@ contains code adapted from the projects below, which remain under their original
 External tools used only to build benchmarks or input depth are not included in this repository and
 are installed separately under their own licenses: FoundationStereo, MegaSaM / TAPIP3D, SAM 2,
 MuJoCo and MuJoCo Menagerie, and projectaria_tools. Benchmark data is subject to the license of each
-source dataset (see `docs/benchmarks/`).
+source dataset (see `eval/benchmarks/`).
 
 ## RAFT-3D
 

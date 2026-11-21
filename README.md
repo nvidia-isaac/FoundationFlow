@@ -114,7 +114,7 @@ kind of scene you run on. These are the values behind the paper's numbers:
 Zero-shot: no benchmark is used for training or checkpoint selection, so all six are
 out-of-distribution. Every method gets the same input depth. KITTI and Spring report outlier rates
 (%) and the other benchmarks report EPE2D (px), EPE3D (mm), and the fraction of pixels below 1 px.
-See [docs/evaluation.md](docs/evaluation.md) for the protocol.
+See [eval/README.md](eval/README.md) for the protocol.
 
 | Benchmark | Domain | Metrics | FoundationFlow |
 |---|---|---|---|
@@ -129,8 +129,8 @@ See [docs/evaluation.md](docs/evaluation.md) for the protocol.
 
 The evaluation data is not redistributed; each benchmark is rebuilt from its public source. The
 benchmark suite, the rebuild steps, and the evaluation scripts are documented in
-[docs/evaluation.md](docs/evaluation.md), with one page per benchmark in
-[docs/benchmarks/](docs/benchmarks/). For example:
+[eval/README.md](eval/README.md), with one page per benchmark in
+[eval/benchmarks/](eval/benchmarks/). For example:
 
 ```bash
 python scripts/reproduce_paper.py --out_dir outputs/paper   # all six benchmarks vs. the paper

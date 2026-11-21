@@ -4,7 +4,7 @@ FoundationFlow is evaluated zero-shot on six benchmarks. None of them is used fo
 checkpoint selection, so every number is out-of-distribution (OOD). Every method receives the same
 input depth. Every benchmark is scored with the same released weights, iterations, and camera-motion
 fusion. Only the depth unit scale differs between room-scale, animation, and driving scenes (see
-the README).
+the [main README](../README.md)).
 
 | Benchmark | Domain | Pairs | Input depth | Scored pixels | Metrics | Page |
 |---|---|---:|---|---|---|---|
@@ -81,6 +81,25 @@ paper's main table:
 
 Each number is reported as `exact`, `within` the tolerance, or `DIFF`. The tolerances are the
 spread we measured when rebuilding the benchmarks on another machine.
+
+## Agent readiness
+
+The benchmark pages are written so that a coding agent can reproduce the results end to end. Point
+the agent at this page and ask it to rebuild the benchmarks and run `scripts/reproduce_paper.py`.
+We verified that Claude Opus 5.5 reproduces the paper's numbers this way, within the tolerances
+above.
+
+Caveats:
+
+- MegaSaM is not deterministic, so the rebuilt Panoptic Studio depth, and the numbers scored on it,
+  vary from run to run. FoundationStereo runs in fp16, so the other depth inputs can also move
+  slightly. Expect `within` rather than `exact` for these benchmarks.
+- ADT needs an access request and Panoptic Studio needs its terms accepted before download. Do
+  these yourself and give the agent the resulting download links.
+- The full rebuild needs about 190 GB of downloads and a GPU, and the MegaSaM step for Panoptic
+  Studio alone takes about 7 hours. Run long steps in the background.
+- Pinned versions matter: TAPVid-3D annotations must be release rc5 and MuJoCo must be 3.16.0. A
+  different version can change the numbers.
 
 ## Single benchmarks
 

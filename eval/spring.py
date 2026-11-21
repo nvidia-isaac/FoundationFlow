@@ -9,7 +9,7 @@ resolution against the GT subsampled from 4K. The public Spring test GT is
 hidden, so these numbers are not leaderboard numbers.
 
 The input disparity is precomputed FoundationStereo disparity; see
-docs/benchmarks/spring.md.
+eval/benchmarks/spring.md.
 
     python -m eval.spring --out results/spring.json
 """

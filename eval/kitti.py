@@ -7,7 +7,7 @@ Reports pixel-weighted D1/D2/Fl/SF outlier rates (KITTI threshold: > 3 px and
 > 5 %) over frames 157-199, plus Fl/SF split by whether the GT flow endpoint
 leaves the image. Every non-finite prediction at a GT-valid pixel is an outlier.
 Input depth comes from precomputed FoundationStereo disparity; see
-docs/benchmarks/kitti.md.
+eval/benchmarks/kitti.md.
 
     python -m eval.kitti --out results/kitti.json
 """
@@ -47,7 +47,7 @@ def kitti_dataset():
     if len(indices) != len(wanted):
         raise RuntimeError(
             f"found {len(indices)} of the {len(wanted)} KITTI frames 157-199 under {root}; "
-            "see docs/benchmarks/kitti.md"
+            "see eval/benchmarks/kitti.md"
         )
     return Subset(dataset, indices)
 

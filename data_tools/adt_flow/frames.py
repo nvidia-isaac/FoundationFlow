@@ -4,7 +4,7 @@
 """Turn a raw Aria Digital Twin sequence into gated scene-flow samples.
 
 The split builder, the cache builder and the raw-episode evaluation all go through
-here, so the gates below exist exactly once. docs/benchmarks/adt_flow.md lists the
+here, so the gates below exist exactly once. eval/benchmarks/adt_flow.md lists the
 failure modes they guard against.
 
 Requires ``projectaria_tools``. Corrections applied:

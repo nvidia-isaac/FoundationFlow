@@ -13,7 +13,7 @@ For each external camera of each selected episode:
 
 Two passes: the first picks pairs and runs FoundationStereo (stereo.py, external checkout); the
 second (--rebuild) recomputes the ground truth of those pairs with SAM2 wrist masks
-(segment_wrist.py). See docs/benchmarks/droid_flow.md.
+(segment_wrist.py). See eval/benchmarks/droid_flow.md.
 
     python -m data_tools.droid_flow.build --version bench_pairs \
         --foundation-stereo <FoundationStereo checkout> --fs-checkpoint <23-51-11/model_best_bp2.pth>

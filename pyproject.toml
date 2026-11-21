@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Benchmark evaluation and construction (see docs/benchmarks/).
+# Benchmark evaluation and construction (see eval/benchmarks/).
 eval = [
     "h5py",
     "imageio",
@@ -27,9 +27,9 @@ eval = [
     "scipy",
     "tqdm",
 ]
-# Building ADT-Flow from Aria Digital Twin (docs/benchmarks/adt_flow.md).
+# Building ADT-Flow from Aria Digital Twin (eval/benchmarks/adt_flow.md).
 adt = ["projectaria-tools==2.1.4"]
-# Building DROID-Flow (docs/benchmarks/droid_flow.md). The ground truth depends on the MuJoCo
+# Building DROID-Flow (eval/benchmarks/droid_flow.md). The ground truth depends on the MuJoCo
 # version, so it is pinned to the one the benchmark was built with.
 droid = [
     "mujoco==3.16.0",

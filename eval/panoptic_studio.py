@@ -23,7 +23,7 @@ annotations (release rc5) by hash, its MegaSaM shard file and the per-video dept
 ``$FOUNDATIONFLOW_DATA/panoptic_studio`` holds ``pstudio/<video>.npz`` and
 ``megasam/shard{0..3}/<index>.h5``, where ``<index>`` is the video's position in its sorted
 shard manifest.
-See docs/benchmarks/panoptic_studio.md.
+See eval/benchmarks/panoptic_studio.md.
 """
 
 from __future__ import annotations

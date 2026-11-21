@@ -22,7 +22,7 @@ from foundationflow.model import DenseProjectiveFlow, load_foundationflow_model
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CHECKPOINT = REPO_ROOT / "checkpoints" / "foundationflow" / "foundationflow_v1.pth"
-# Benchmarks live under $FOUNDATIONFLOW_DATA (default: <repo>/data). See docs/evaluation.md.
+# Benchmarks live under $FOUNDATIONFLOW_DATA (default: <repo>/data). See eval/README.md.
 DATA_ROOT = Path(os.environ.get("FOUNDATIONFLOW_DATA", REPO_ROOT / "data"))
 
 

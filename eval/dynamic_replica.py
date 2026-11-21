@@ -8,7 +8,7 @@
 The model receives the rendered metric depth of both frames and the native 720x1280
 frames. Inputs and ground truth are read from ``$FOUNDATIONFLOW_DATA/dynamic-replica-valid-slim``
 and the sparse cache in ``$FOUNDATIONFLOW_DATA/dynamic_replica``, both built by
-``data_tools/dynamic_replica.py``; see docs/benchmarks/dynamic_replica.md.
+``data_tools/dynamic_replica.py``; see eval/benchmarks/dynamic_replica.md.
 
 Each pair is scored per region (dynamic, static) and per GT motion stratum
 (|flow| < 2, 2-10, > 10 px). Three aggregations are reported:

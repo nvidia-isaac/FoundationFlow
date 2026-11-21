@@ -8,7 +8,7 @@
 The model receives the rendered metric depth of both frames, so no depth error enters
 and the score isolates the motion estimate. Reads the filtered benchmark cache
 (``$FOUNDATIONFLOW_DATA/adt_flow``) built by ``data_tools/adt_flow``; see
-docs/benchmarks/adt_flow.md.
+eval/benchmarks/adt_flow.md.
 
 RIGID IS THE HEADLINE: its GT is renderer-exact, from each object's own pose delta.
 Human pixels are a secondary metric. Their GT is joint-blend-skinning pseudo-GT with

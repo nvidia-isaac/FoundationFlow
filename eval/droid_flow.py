@@ -18,7 +18,7 @@ back-projects x + flow at z1 + dz.
 
     python -m eval.droid_flow --out outputs/droid_flow.json
 
-See docs/benchmarks/droid_flow.md.
+See eval/benchmarks/droid_flow.md.
 """
 
 from __future__ import annotations
@@ -149,7 +149,7 @@ def main() -> None:
     differing = compare_with_reference(pairs, REFERENCE_QC)
     if differing:
         print(f"[droid-flow] {differing} pairs have other valid pixel counts than the paper's "
-              "build; expect metrics within the tolerance in docs/evaluation.md", flush=True)
+              "build; expect metrics within the tolerance in eval/README.md", flush=True)
     scored = [p for p in pairs if p["qc_pass"]]
     model, config = load_model_from_args(args)
     checkpoint = Path(args.checkpoint).expanduser().resolve()

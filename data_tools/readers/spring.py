@@ -61,7 +61,7 @@ class SpringSceneFlowDataset(data.Dataset):
         if missing:
             raise FileNotFoundError(
                 f"{len(missing)} Spring files are missing, e.g. {missing[:3]}; "
-                "see docs/benchmarks/spring.md"
+                "see eval/benchmarks/spring.md"
             )
         print(f"Spring loaded {len(self.data_list)} pairs")
 
