@@ -34,10 +34,9 @@ Hugging Face 11/27/2026 via [https://huggingface.co/nvidia/FoundationFlow](https
 - Backbone: [DINOv3](https://github.com/facebookresearch/dinov3)
 
 ## Model Architecture:
-**Architecture Type:** Transformer encoder (frozen DINOv3) with a Recurrent Neural Network decoder
-(ConvGRU)
+**Architecture Type:** Other: Hybrid: Transformer and Recurrent Neural Network
 
-**Network Architecture:** FoundationFlow, a new architecture described below
+**Network Architecture:** Other: FoundationFlow (a new architecture, described below)
 - Frozen DINOv3 ViT-L/16 (LVD-1689M) encoder.
 - Trained context pyramid (DPT-style) and matching pyramid (DINOv3 features combined with a shallow
   CNN), at strides 16, 8, 4, and 2.
@@ -51,7 +50,7 @@ Hugging Face 11/27/2026 via [https://huggingface.co/nvidia/FoundationFlow](https
 **Number of model parameters:** 1.4*10^7 trained parameters, plus 3.0*10^8 frozen DINOv3 parameters.
 
 ## Input(s):
-**Input Type(s):** Image, depth maps, camera intrinsics
+**Input Type(s):** Image, Other: depth maps, camera intrinsics
 
 **Input Format(s):**
 - Image: Red, Green, Blue (RGB), uint8
@@ -69,12 +68,17 @@ marked by zero. A depth scale converts meters into the model's depth units (defa
 for room-scale scenes).
 
 ## Output(s)
-**Output Type(s):** Dense optical flow, inverse-depth change, 3D scene flow
+**Output Type(s):** Other: dense optical flow, inverse-depth change, 3D scene flow
 
-**Output Format(s):** float32 arrays
+**Output Format(s):**
+- Dense optical flow: float32, pixels
+- Inverse-depth change: float32, inverse depth units
+- 3D scene flow: float32, meters
 
-**Output Parameters:** Two-Dimensional (2D): `(H, W, 2)` optical flow, `(H, W)` inverse-depth change,
-and `(H, W, 3)` 3D scene flow.
+**Output Parameters:**
+- Dense optical flow: Two-Dimensional (2D), `(H, W, 2)`
+- Inverse-depth change: Two-Dimensional (2D), `(H, W)`
+- 3D scene flow: Two-Dimensional (2D), `(H, W, 3)`
 
 **Other Properties Related to Output:** 3D flow is in meters in the frame-1 camera frame.
 
@@ -119,10 +123,15 @@ All training data is rendered. No real images are used.
 
 ### Data Modality:
 * Image (RGB)
-* Depth maps, camera intrinsics, and scene-flow ground truth
+* Other: depth maps
+* Other: camera intrinsics
+* Other: scene-flow ground truth
 
 ### Training Data Size:
-* Image: 1 Million to 1 Billion Images (about 2.2 million RGB-D frame pairs)
+* Image: 1 Million to 1 Billion Images (two RGB frames per pair, about 2.2 million frame pairs)
+* Other (depth maps): 1 Million to 1 Billion depth maps (two per frame pair)
+* Other (camera intrinsics): 1 Million to 1 Billion intrinsics matrices (one per frame pair)
+* Other (scene-flow ground truth): 1 Million to 1 Billion dense scene-flow fields (one per frame pair)
 
 **Data Collection Method by dataset:** Synthetic
 
@@ -184,7 +193,7 @@ recorded in their public source datasets. The data contains no text or speech, s
 characteristics are not applicable.
 
 ## Inference:
-**Acceleration Engine:** N/A
+**Acceleration Engine:** PyTorch
 
 **Test Hardware:**
 * NVIDIA Ada Lovelace RTX 6000 Ada
