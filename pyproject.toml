@@ -39,7 +39,7 @@ droid = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/NVlabs/FoundationFlow"
+Homepage = "https://github.com/nvidia-isaac/FoundationFlow"
 
 [tool.setuptools.packages.find]
 include = ["foundationflow*"]

@@ -31,7 +31,7 @@ MS-RAFT-3D.
 ## Installation
 
 ```bash
-git clone https://github.com/NVlabs/FoundationFlow.git
+git clone https://github.com/nvidia-isaac/FoundationFlow.git
 cd FoundationFlow
 conda env create -f environment.yml
 conda activate foundationflow
