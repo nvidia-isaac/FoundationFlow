@@ -1,4 +1,7 @@
 # Adapted from flow_library (https://github.com/cv-stuttgart/flow_library). See THIRD_PARTY_NOTICES.md.
+# Copyright (c) 2022 Lukas Mehl. MIT License.
+# Modifications Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# Modifications are licensed under the NVIDIA License (non-commercial), see LICENSE.
 
 """Read and write optical flow and disparity in the KITTI and Spring formats.
 

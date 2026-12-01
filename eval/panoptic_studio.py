@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
+# SPDX-License-Identifier: LicenseRef-NVIDIA-License-NC
 
 """Two-frame scene flow of real people on TAPVid-3D Panoptic Studio.
 

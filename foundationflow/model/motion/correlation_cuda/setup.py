@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
+# SPDX-License-Identifier: LicenseRef-NVIDIA-License-NC
 
 from setuptools import setup
 from torch.utils.cpp_extension import BuildExtension, CUDAExtension

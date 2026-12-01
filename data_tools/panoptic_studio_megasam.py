@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
+# SPDX-License-Identifier: LicenseRef-NVIDIA-License-NC
 
 """MegaSaM depth for the TAPVid-3D Panoptic Studio videos, the input depth of eval.panoptic_studio.
 

@@ -1,4 +1,7 @@
 # Adapted from spring_utils (https://github.com/cv-stuttgart/spring_utils). See THIRD_PARTY_NOTICES.md.
+# Copyright (c) 2023 Computer Vision Group. MIT License.
+# Modifications Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# Modifications are licensed under the NVIDIA License (non-commercial), see LICENSE.
 
 """Spring scene-flow ``train`` frames with ground truth, for evaluation."""
 

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
+# SPDX-License-Identifier: LicenseRef-NVIDIA-License-NC
 
 """Dynamic Replica scene flow on the valid split (``eval/splits/dynamic_replica.json``).
 

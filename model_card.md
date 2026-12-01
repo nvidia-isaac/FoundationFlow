@@ -11,7 +11,7 @@ This model is for research and development only.
 
 ### License/Terms of Use:
 The model weights and code are released under the
-[NVIDIA Source Code License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/LICENSE), for
+[NVIDIA License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/LICENSE), for
 non-commercial research use only. The frozen DINOv3 backbone weights required at runtime are governed
 by the
 [DINOv3 License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/foundationflow/model/backbones/dinov3/LICENSE.md).
@@ -25,8 +25,8 @@ dynamic scenes from RGB-D input, for example to separate independently moving ob
 motion or to track manipulated objects.
 
 ### Release Date:
-GitHub 11/27/2026 via [https://github.com/nvidia-isaac/FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) <br>
-Hugging Face 11/27/2026 via [https://huggingface.co/nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow) <br>
+GitHub 12/04/2026 via [https://github.com/nvidia-isaac/FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) <br>
+Hugging Face 12/04/2026 via [https://huggingface.co/nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow) <br>
 
 ## Reference(s):
 - FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation (paper link to be added).

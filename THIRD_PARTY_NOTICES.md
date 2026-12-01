@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-FoundationFlow is released under the NVIDIA Source Code License (see LICENSE). This repository also
+FoundationFlow is released under the NVIDIA License (see LICENSE). This repository also
 contains code adapted from the projects below, which remain under their original licenses.
 
 | Project | License | Files |

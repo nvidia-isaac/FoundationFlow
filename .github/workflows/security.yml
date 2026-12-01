@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: LicenseRef-NVIDIA-Source-Code-License-NC
+# SPDX-License-Identifier: LicenseRef-NVIDIA-License-NC
 
 # Static analysis (SAST) for the nSpect registration: CodeQL and Bandit, each with its report kept
 # as a build artifact. CodeQL does not upload to code scanning, which a private repository cannot
