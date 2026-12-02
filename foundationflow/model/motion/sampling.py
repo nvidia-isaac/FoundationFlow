@@ -1,5 +1,7 @@
-# Adapted from RAFT-3D (https://github.com/princeton-vl/RAFT-3D). See THIRD_PARTY_NOTICES.md.
+# Adapted from RAFT-3D (https://github.com/princeton-vl/RAFT-3D) as modified in MS-RAFT-3D
+# (https://github.com/cv-stuttgart/MS-RAFT-3D). See THIRD_PARTY_NOTICES.md.
 # Copyright (c) 2020, Princeton Vision & Learning Lab. BSD 3-Clause License.
+# Copyright (c) 2025 Jakob Schmid. BSD 3-Clause License.
 # Modifications Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
 # Modifications are licensed under the NVIDIA License (non-commercial), see LICENSE.
 
