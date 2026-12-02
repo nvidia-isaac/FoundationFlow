@@ -4,8 +4,9 @@
 """Frozen DINOv3 feature extractor.
 
 The weights are Meta's LVD-1689M backbones, covered by the DINOv3 License (see
-``LICENSE.md`` beside this file). Download them from Meta and
-place them under ``checkpoints/dinov3/`` or point ``$DINOV3_CKPT_ROOT`` at them.
+``LICENSE.md`` beside this file). Released FoundationFlow checkpoints include them unmodified; a
+model built without a checkpoint reads Meta's file from ``checkpoints/dinov3/`` or
+``$DINOV3_CKPT_ROOT``.
 """
 import os
 from pathlib import Path
@@ -69,6 +70,9 @@ def load_dinov3(
         )
 
     vit = DinoVisionTransformer(embed_dim=embed_dim, depth=depth, num_heads=num_heads)
+    if ckpt is False:
+        # The caller loads the weights, e.g. from a FoundationFlow checkpoint that includes them.
+        return DINOv3Features(vit, output_layers)
 
     path = _resolve(size, ckpt)
     if not path.is_file():

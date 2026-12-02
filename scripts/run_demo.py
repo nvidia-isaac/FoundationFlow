@@ -59,7 +59,6 @@ def main() -> None:
         "--checkpoint",
         default=str(REPO_ROOT / "checkpoints" / "foundationflow" / "foundationflow_v1.pth"),
     )
-    parser.add_argument("--dinov3", default=None, help="DINOv3 ViT-L/16 weights (default: checkpoints/dinov3/)")
     parser.add_argument(
         "--depth_scale",
         type=float,
@@ -69,7 +68,7 @@ def main() -> None:
     parser.add_argument("--out_dir", default=str(REPO_ROOT / "outputs" / "demo"))
     args = parser.parse_args()
 
-    model = FoundationFlow.from_pretrained(args.checkpoint, dinov3_ckpt=args.dinov3)
+    model = FoundationFlow.from_pretrained(args.checkpoint)
     image1, image2 = read_rgb(args.image1), read_rgb(args.image2)
     depth1 = read_depth(args.depth1, args.depth_png_scale)
     depth2 = read_depth(args.depth2, args.depth_png_scale)

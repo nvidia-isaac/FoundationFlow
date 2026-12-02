@@ -28,8 +28,6 @@ class FoundationFlowFeatures:
 class FoundationFlowBackbone(nn.Module):
     """Frozen DINOv3 encoder and the trained matching pyramid."""
 
-    frozen_state_prefixes = ("dinov3.",)
-
     def __init__(self, config: dict) -> None:
         super().__init__()
         context_feature_layers = tuple(config["context_feature_layers"])

@@ -53,16 +53,14 @@ pip install --no-build-isolation ./foundationflow/model/motion/correlation_cuda
 
 | Model | Download | Place at | SHA-256 |
 |---|---|---|---|
-| FoundationFlow v1 (paper model, 13.9M trainable parameters) | [`foundationflow_v1.pth`](https://huggingface.co/nvidia/FoundationFlow/blob/main/foundationflow_v1.pth) | `checkpoints/foundationflow/` | `07ec7f4a…35d0` |
-| DINOv3 ViT-L/16 LVD-1689M (frozen backbone) | [Meta DINOv3 downloads](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/) | `checkpoints/dinov3/dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth` | `8aa4cbdd…6035` |
+| FoundationFlow v1 (paper model: 13.9M trained parameters and the 303M-parameter frozen DINOv3 ViT-L/16 LVD-1689M backbone) | [`foundationflow_v1.pth`](https://huggingface.co/nvidia/FoundationFlow/blob/main/foundationflow_v1.pth) (1.3 GB) | `checkpoints/foundationflow/` | `6e07176e…6389` |
 
 ```bash
-python scripts/download_checkpoints.py   # downloads FoundationFlow and verifies both files
+python scripts/download_checkpoints.py   # downloads the checkpoint and verifies it
 ```
 
-The DINOv3 weights are distributed by Meta under the
-[DINOv3 License](foundationflow/model/backbones/dinov3/LICENSE.md). Request them from Meta, or point
-`$DINOV3_CKPT_ROOT` (or `--dinov3`) at an existing copy.
+The checkpoint includes Meta's DINOv3 weights unmodified. Those weights are governed by the
+[DINOv3 License](foundationflow/model/backbones/dinov3/LICENSE.md), not the NVIDIA License.
 
 ## Run the demo
 
@@ -148,7 +146,8 @@ and evaluation only.
 The code and the model weights are released under the [NVIDIA License](LICENSE), for
 non-commercial research use only. Code adapted from other projects stays under its own license
 (BSD 3-Clause or MIT), not the NVIDIA License; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists each
-component, its upstream revision and the files it went into. The DINOv3 backbone and its weights are under the
+component, its upstream revision and the files it went into. The DINOv3 backbone code and the DINOv3
+weights included in the checkpoint are under the
 [DINOv3 License](foundationflow/model/backbones/dinov3/LICENSE.md).
 
 ## Acknowledgement

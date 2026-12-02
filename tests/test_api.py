@@ -15,7 +15,6 @@ from foundationflow.api import backproject_projective_flow
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT = ROOT / "checkpoints" / "foundationflow" / "foundationflow_v1.pth"
-DINOV3 = ROOT / "checkpoints" / "dinov3" / "dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth"
 
 
 def test_zero_flow_backprojects_to_zero_motion():
@@ -28,8 +27,8 @@ def test_zero_flow_backprojects_to_zero_motion():
 
 
 @pytest.mark.skipif(
-    not (CHECKPOINT.is_file() and DINOV3.is_file() and torch.cuda.is_available()),
-    reason="needs the checkpoints and a GPU",
+    not (CHECKPOINT.is_file() and torch.cuda.is_available()),
+    reason="needs the checkpoint and a GPU",
 )
 def test_demo_pair():
     demo = ROOT / "assets" / "demo"

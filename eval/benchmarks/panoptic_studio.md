@@ -97,7 +97,7 @@ Expect about ±0.03 px EPE2D and ±2 mm EPE3D, and compare methods only on the s
 python -m eval.panoptic_studio --out outputs/panoptic_studio.json
 ```
 
-Options: `--checkpoint`, `--dinov3`, `--out`. Data is read from
+Options: `--checkpoint`, `--out`. Data is read from
 `$FOUNDATIONFLOW_DATA/panoptic_studio`. Images are fed as decoded BGR; depth enters as metres x 10,
 scaled by 0.2 inside the model; MegaSaM holes take the frame's median depth. Predictions are
 sampled bilinearly at the source track positions.

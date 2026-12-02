@@ -140,7 +140,6 @@ class FoundationFlow:
         *,
         device: str | torch.device | None = None,
         config: str | os.PathLike | Mapping[str, Any] | None = None,
-        dinov3_ckpt: str | os.PathLike | None = None,
     ) -> "FoundationFlow":
         """Load a released checkpoint.
 
@@ -148,14 +147,10 @@ class FoundationFlow:
             checkpoint: path to a FoundationFlow checkpoint.
             device: defaults to CUDA when available.
             config: optional model config overriding the one stored in the checkpoint.
-            dinov3_ckpt: path to the DINOv3 ViT-L/16 weights. By default they are
-                read from ``$DINOV3_CKPT_ROOT`` or ``checkpoints/dinov3/``.
         """
 
         device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-        model, resolved = load_foundationflow_model(
-            checkpoint, config=config, device=device, dinov3_ckpt=dinov3_ckpt
-        )
+        model, resolved = load_foundationflow_model(checkpoint, config=config, device=device)
         return cls(model, resolved, device)
 
     @torch.inference_mode()

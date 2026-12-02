@@ -41,15 +41,12 @@ def add_model_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--checkpoint", default=str(DEFAULT_CHECKPOINT), help="FoundationFlow checkpoint"
     )
-    parser.add_argument(
-        "--dinov3", default=None, help="DINOv3 ViT-L/16 weights (default: checkpoints/dinov3/)"
-    )
 
 
 def load_model_from_args(args: argparse.Namespace, device: str = "cuda"):
     """``(model, config)`` for the options added by ``add_model_arguments``."""
 
-    return load_foundationflow_model(args.checkpoint, device=device, dinov3_ckpt=args.dinov3)
+    return load_foundationflow_model(args.checkpoint, device=device)
 
 
 def decode_model_output(

@@ -114,7 +114,7 @@ Caveats:
 
 ## Single benchmarks
 
-Each benchmark is one module that takes `--checkpoint`, `--dinov3` and `--out` (JSON results):
+Each benchmark is one module that takes `--checkpoint` and `--out` (JSON results):
 
 ```bash
 python -m eval.kitti

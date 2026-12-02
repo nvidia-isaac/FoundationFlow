@@ -14,10 +14,6 @@ from .backbone import FoundationFlowBackbone
 class FoundationFlowModel(nn.Module):
     """Frozen DINOv3 backbone, matching pyramid, and direct recurrent decoder."""
 
-    # The DINOv3 weights ship separately under their own license, so released
-    # FoundationFlow checkpoints never contain them.
-    frozen_state_prefixes = ("backbone.dinov3.",)
-
     def __init__(self, backbone: FoundationFlowBackbone, motion_head: nn.Module) -> None:
         super().__init__()
         self.backbone = backbone

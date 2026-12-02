@@ -103,7 +103,7 @@ data/droid_flow/
 python -m eval.droid_flow --out outputs/droid_flow.json
 ```
 
-Options: `--checkpoint`, `--dinov3`. Stored images are RGB and are fed as BGR; depth enters as
+Options: `--checkpoint`. Stored images are RGB and are fed as BGR; depth enters as
 metres x 10, scaled by 0.2 inside the model; stereo holes take the frame's median depth.
 
 ## Metrics

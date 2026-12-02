@@ -15,9 +15,12 @@ attribute the code; they do not endorse or promote FoundationFlow.
 | [spring_utils](https://github.com/cv-stuttgart/spring_utils) @ `9e9ff9198d8f756a30fa9a81246d461f6c171d0e` | MIT. Copyright (c) 2023 Computer Vision Group | `data_tools/readers/spring.py` (from `dataloader.py`) |
 | [DINOv3](https://github.com/facebookresearch/dinov3) @ `6876159a11b4df116f30f667f8c9888617df0751` | DINOv3 License (full text in `foundationflow/model/backbones/dinov3/LICENSE.md`). Copyright (c) Meta Platforms, Inc. and affiliates | `foundationflow/model/backbones/dinov3/vit.py` (inference-only Vision Transformer, trimmed from `dinov3/models/` and `dinov3/layers/`) |
 
-Each of these files keeps the upstream copyright line in its header. The DINOv3 weights are not
-included in this repository or in the FoundationFlow checkpoint; users download them from Meta
-under the DINOv3 License.
+Each of these files keeps the upstream copyright line in its header.
+
+The FoundationFlow checkpoint (`foundationflow_v1.pth`, distributed on Hugging Face) includes Meta's
+DINOv3 ViT-L/16 LVD-1689M weights (`dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth`) unmodified,
+under the `backbone.dinov3.vit.` keys. Those weights are distributed under the DINOv3 License,
+whose full text accompanies the checkpoint.
 
 ## Data included in this repository
 

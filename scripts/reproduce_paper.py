@@ -88,7 +88,6 @@ def main() -> int:
         "--checkpoint",
         default=str(REPO_ROOT / "checkpoints" / "foundationflow" / "foundationflow_v1.pth"),
     )
-    parser.add_argument("--dinov3", default=None, help="DINOv3 ViT-L/16 weights (default: checkpoints/dinov3/)")
     parser.add_argument("--out_dir", type=Path, default=REPO_ROOT / "outputs" / "paper")
     parser.add_argument("--only", default=",".join(PAPER), help="comma-separated benchmarks")
     args = parser.parse_args()
@@ -99,8 +98,6 @@ def main() -> int:
     for benchmark in benchmarks:
         out = args.out_dir / f"{benchmark}.json"
         command = [sys.executable, "-m", f"eval.{benchmark}", "--checkpoint", args.checkpoint, "--out", str(out)]
-        if args.dinov3:
-            command += ["--dinov3", args.dinov3]
         print(f"[{benchmark}] {' '.join(command)}", flush=True)
         log = args.out_dir / f"{benchmark}.log"
         with log.open("w") as stream:

@@ -12,8 +12,8 @@ This model is for research and development only.
 ### License/Terms of Use:
 The model weights and code are released under the
 [NVIDIA License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/LICENSE), for
-non-commercial research use only. The frozen DINOv3 backbone weights required at runtime are governed
-by the
+non-commercial research use only. The checkpoint also includes Meta's frozen DINOv3 ViT-L/16
+backbone weights, unmodified, which are governed by the
 [DINOv3 License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/foundationflow/model/backbones/dinov3/LICENSE.md).
 
 ### Deployment Geography:

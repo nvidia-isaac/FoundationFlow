@@ -3,8 +3,9 @@
 
 # FoundationFlow model configuration.
 
-# Frozen DINOv3 ViT-L/16 backbone. dinov3_ckpt: null resolves to
-# $DINOV3_CKPT_ROOT or checkpoints/dinov3/.
+# Frozen DINOv3 ViT-L/16 backbone. Released checkpoints include its weights. dinov3_ckpt is
+# read only when building a model without a checkpoint; null resolves to $DINOV3_CKPT_ROOT
+# or checkpoints/dinov3/.
 dinov3_size: vitl16
 dinov3_ckpt: null
 # 0-indexed DINOv3 blocks read by the context pyramid (deep to shallow, for

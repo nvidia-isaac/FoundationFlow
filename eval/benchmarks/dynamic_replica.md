@@ -71,7 +71,7 @@ data/dynamic_replica/
 python -m eval.dynamic_replica --out outputs/dynamic_replica.json
 ```
 
-Options: `--checkpoint`, `--dinov3`, `--out`. Inputs and GT are read from the layout above under
+Options: `--checkpoint`, `--out`. Inputs and GT are read from the layout above under
 `$FOUNDATIONFLOW_DATA`. The script checks each pair's static and dynamic pixel counts against the
 split.
 

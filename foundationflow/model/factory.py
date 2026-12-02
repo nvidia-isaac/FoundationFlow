@@ -57,25 +57,21 @@ def load_foundationflow_model(
     *,
     config: str | os.PathLike | Mapping[str, Any] | None = None,
     device: torch.device | str = "cuda",
-    dinov3_ckpt: str | os.PathLike | None = None,
 ) -> tuple[FoundationFlowModel, dict]:
     """Load a released checkpoint and return ``(model.eval(), config)``.
 
-    The checkpoint carries its own config. An explicit ``config`` overrides it,
-    for example to switch off the camera-motion fusion.
+    The checkpoint carries its own config and every weight, including the frozen
+    DINOv3 backbone. An explicit ``config`` overrides the config, for example to
+    switch off the camera-motion fusion.
     """
 
     payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if not isinstance(payload, Mapping) or payload.get("format") != CHECKPOINT_FORMAT:
         raise ValueError(f"{checkpoint} is not a {CHECKPOINT_FORMAT} checkpoint")
     resolved = load_config(config if config is not None else payload["config"])
-    if dinov3_ckpt is not None:
-        resolved["dinov3_ckpt"] = str(dinov3_ckpt)
-
-    model = build_foundationflow_model(resolved)
-    frozen = model.frozen_state_prefixes
+    # The DINOv3 weights come from the checkpoint, not from Meta's file.
+    model = build_foundationflow_model({**resolved, "dinov3_ckpt": False})
     missing, unexpected = model.load_state_dict(payload["state"], strict=False)
-    missing = [key for key in missing if not key.startswith(frozen)]
     if missing or unexpected:
         raise RuntimeError(
             f"checkpoint does not match the model: {len(missing)} missing {missing[:4]}, "
