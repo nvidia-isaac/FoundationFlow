@@ -28,7 +28,7 @@ whose full text accompanies the checkpoint.
 |---|---|
 | `assets/demo/image1.png`, `assets/demo/image2.png`, `assets/demo/intrinsics.txt` | One frame pair from the [DROID](https://droid-dataset.github.io/) dataset, CC BY 4.0 (see `assets/demo/README.md`) |
 | `assets/demo/depth1.png`, `assets/demo/depth2.png` | Depth computed by NVIDIA from the DROID frames above |
-| `assets/teaser.jpg`, `assets/architecture.jpg` | Figures from the FoundationFlow paper, including frames from public research datasets credited in the paper |
+| `assets/teaser.jpg` | Figure from the FoundationFlow paper, including frames from public research datasets credited in the paper |
 | `eval/splits/*.json` | Lists of sequence and frame identifiers that define the evaluation splits. They contain no images or labels; the data itself is downloaded from each dataset under its own license (see `eval/benchmarks/`) |
 
 ## Dependencies installed separately (not included)

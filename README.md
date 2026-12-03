@@ -13,8 +13,6 @@ FoundationFlow estimates dense 3D scene flow from two RGB-D frames. A single mod
 simulated data, transfers zero-shot to driving, animation, egocentric video, human motion, and real
 robot manipulation. Built with DINOv3.
 
-<p align="center"><img src="assets/architecture.jpg" width="100%"></p>
-
 ## Installation
 
 ```bash
