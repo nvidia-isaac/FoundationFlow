@@ -5,7 +5,7 @@ FoundationFlow estimates dense 3D scene flow, the motion of every visible surfac
 RGB-D frames that share camera intrinsics. It regresses optical flow and inverse-depth change per
 pixel with a recurrent coarse-to-fine decoder on frozen DINOv3 features. It is trained only on
 simulated data and evaluated zero-shot on real and synthetic benchmarks. FoundationFlow was
-developed by NVIDIA.
+developed by NVIDIA. Built with DINOv3.
 
 This model is for research and development only.
 

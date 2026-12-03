@@ -9,6 +9,8 @@ robot manipulation.
 [Model on Hugging Face](https://huggingface.co/nvidia/FoundationFlow) |
 [FFSD dataset on Hugging Face](https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset)
 
+Built with DINOv3.
+
 ## Abstract
 
 Scene flow for embodied systems has to be precise, metric, and generalizable. Currently, no method
