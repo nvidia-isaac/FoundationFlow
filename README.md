@@ -7,13 +7,11 @@
   <a href="https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset"><img src="https://img.shields.io/badge/Dataset-FFSD-FFD21E?logo=huggingface&logoColor=black" alt="Dataset"></a>
 </p>
 
-<p align="center">Built with DINOv3.</p>
-
 <p align="center"><img src="assets/teaser.jpg" width="100%"></p>
 
 FoundationFlow estimates dense 3D scene flow from two RGB-D frames. A single model, trained only on
 simulated data, transfers zero-shot to driving, animation, egocentric video, human motion, and real
-robot manipulation.
+robot manipulation. Built with DINOv3.
 
 ## Abstract
 
