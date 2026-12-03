@@ -1,15 +1,19 @@
 # FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation
 
+<p align="center">
+  <a href="https://nvidia-isaac.github.io/FoundationFlow/"><img src="https://img.shields.io/badge/Website-FoundationFlow-76B900?logo=googlechrome&logoColor=white" alt="Website"></a>
+  <a href="https://huggingface.co/nvidia/FoundationFlow"><img src="https://img.shields.io/badge/Model-Hugging%20Face-FFD21E?logo=huggingface&logoColor=black" alt="Model"></a>
+  <a href="https://arxiv.org/abs/2612.02196"><img src="https://img.shields.io/badge/Paper-arXiv%202612.02196-B31B1B?logo=arxiv&logoColor=white" alt="Paper"></a>
+  <a href="https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset"><img src="https://img.shields.io/badge/Dataset-FFSD-FFD21E?logo=huggingface&logoColor=black" alt="Dataset"></a>
+</p>
+
+<p align="center">Built with DINOv3.</p>
+
 <p align="center"><img src="assets/teaser.jpg" width="100%"></p>
 
 FoundationFlow estimates dense 3D scene flow from two RGB-D frames. A single model, trained only on
 simulated data, transfers zero-shot to driving, animation, egocentric video, human motion, and real
 robot manipulation.
-
-[Model on Hugging Face](https://huggingface.co/nvidia/FoundationFlow) |
-[FFSD dataset on Hugging Face](https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset)
-
-Built with DINOv3.
 
 ## Abstract
 
