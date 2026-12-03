@@ -13,23 +13,6 @@ FoundationFlow estimates dense 3D scene flow from two RGB-D frames. A single mod
 simulated data, transfers zero-shot to driving, animation, egocentric video, human motion, and real
 robot manipulation. Built with DINOv3.
 
-## Abstract
-
-Scene flow for embodied systems has to be precise, metric, and generalizable. Currently, no method
-achieves all three. Previous image-based methods fail either to generalize or to reach high
-precision. We present FoundationFlow, a scene-flow model that, trained only on simulated data,
-performs strongly on out-of-distribution (OOD) benchmarks it was never trained on. To achieve this,
-we build the recurrent coarse-to-fine refinement over correlation volumes on top of frozen vision
-foundation models. To close the data gap in the missing regimes, we create the FoundationFlow
-Synthetic Dataset (FFSD), which covers robot manipulation and moving people. Together, these
-advances in model and data let us drop the dense SE(3) prediction of previous methods and its
-complexity. FoundationFlow estimates 2D displacement and inverse-depth change directly, yielding a
-simpler and faster model that keeps its accuracy and generalization. To thoroughly evaluate the
-generalization of our model, we introduce a benchmark suite that covers domains including egocentric
-video, autonomous driving, robotics and human motion. Across the benchmark suite, FoundationFlow
-achieves leading performance, outperforming previous baselines while running 1.7× faster than
-MS-RAFT-3D.
-
 <p align="center"><img src="assets/architecture.jpg" width="100%"></p>
 
 ## Installation
