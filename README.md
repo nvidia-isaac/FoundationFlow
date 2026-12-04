@@ -99,11 +99,7 @@ model = FoundationFlow.from_pretrained(checkpoint, precision="bf16", compile=Tru
 | `precision="bf16"` | 1.31 s | 0.24 s |
 | `precision="bf16", compile=True` | 0.96 s | 0.16 s |
 
-Seconds per pair on one RTX 6000 Ada, including camera-motion fusion and excluding the input
-depth. bf16 keeps correlation, the rigid fit and the fusion in fp32 and moves the benchmark metrics
-by under 1%. `compile=True` compiles once per input size, which takes several seconds, so it pays
-off when many pairs share a few sizes. The benchmark scripts accept the same settings as
-`--precision bf16` and `--compile`.
+Seconds per pair on one RTX 6000 Ada, excluding depth estimation.
 
 ### Depth scale
 
