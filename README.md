@@ -99,7 +99,7 @@ model = FoundationFlow.from_pretrained(checkpoint, precision="bf16", compile=Tru
 | `precision="bf16"` | 1.31 s | 0.24 s |
 | `precision="bf16", compile=True` | 0.96 s | 0.16 s |
 
-Seconds per pair on one RTX 6000 Ada, excluding depth estimation.
+Benchmarked on one RTX 6000 Ada, excluding depth estimation.
 
 ### Depth scale
 
