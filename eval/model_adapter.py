@@ -43,7 +43,7 @@ def add_model_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--precision", choices=("fp32", "bf16"), default="fp32",
-        help="inference precision; the paper numbers are fp32",
+        help="inference precision",
     )
     parser.add_argument(
         "--compile", action="store_true", default=None,

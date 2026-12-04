@@ -158,7 +158,7 @@ class FoundationFlow:
             precision: ``"bf16"`` (default) or ``"fp32"``. bf16 runs the network
                 modules in bfloat16, which is faster and moves the metrics by under 1%
                 (README.md). It falls back to fp32 on GPUs without native bf16 and on
-                CPU. The paper numbers are fp32.
+                CPU.
             compile: run the update block and the rigid fit through ``torch.compile``.
                 Each new input size first compiles for several seconds, so this pays
                 off when many pairs share a few sizes.

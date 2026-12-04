@@ -87,10 +87,10 @@ paper), which only changes the inverse-depth change.
 ### Faster inference
 
 `from_pretrained` runs the network in bf16 by default, falling back to fp32 on GPUs without native
-bf16. The paper numbers are fp32, which the benchmark scripts use.
+bf16.
 
 ```python
-model = FoundationFlow.from_pretrained(checkpoint, precision="fp32")  # paper numbers
+model = FoundationFlow.from_pretrained(checkpoint, precision="fp32")  # full precision
 model = FoundationFlow.from_pretrained(checkpoint, compile=True)      # bf16 + torch.compile
 ```
 
