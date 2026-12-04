@@ -26,6 +26,7 @@ pulled towards the camera's motion.
 """
 import torch
 
+from ...utils.torch_compile import compiled
 from .rigid_prior import fit_rigid_motion
 
 _MAD = 1.4826
@@ -53,7 +54,7 @@ def _sampled_motion(x, y, rho1, prediction, valid, intrinsics, hypotheses, sampl
     ``threshold`` px and refined on them. None if too few pixels correspond."""
 
     h, w = rho1.shape
-    fx, fy, cx, cy = (float(v) for v in intrinsics)
+    fx, fy, cx, cy = intrinsics.unbind()
     rho2 = rho1 + prediction[..., 2]
     tu, tv = x + prediction[..., 0], y + prediction[..., 1]
     usable = valid & (rho2 > 0) & (tu >= 0) & (tu <= w - 1) & (tv >= 0) & (tv <= h - 1)
@@ -83,7 +84,7 @@ def _sampled_motion(x, y, rho1, prediction, valid, intrinsics, hypotheses, sampl
     return rotation, translation
 
 
-def _fuse_one(prediction, rho1, valid, intrinsics, iterations, hypotheses, samples, threshold, seed):
+def _fuse_one(prediction, rho1, valid, intrinsics, iterations, hypotheses, samples, threshold, seed, fit):
     """Fuse one image. ``prediction`` (H,W,3) float64, ``rho1`` (H,W), ``intrinsics`` (4,)."""
 
     h, w = rho1.shape
@@ -92,35 +93,40 @@ def _fuse_one(prediction, rho1, valid, intrinsics, iterations, hypotheses, sampl
                           indexing="ij")
     inputs = (torch.stack((x, y), -1).float()[None], rho1.float()[None], valid[None], prediction.float()[None],
               intrinsics.float()[None])
-    rigid, inlier, _ = fit_rigid_motion(*inputs, iterations=iterations, inverse_depth_weight=1e-4)
-    sampled = _sampled_motion(x, y, rho1, prediction, valid, intrinsics, hypotheses, samples, threshold, seed)
+    # The hypotheses only seed the Gauss-Newton fit, so they are scored in float32: float64 is
+    # many times slower on most GPUs and scoring is the bulk of this step.
+    sampled = _sampled_motion(x.float(), y.float(), rho1.float(), prediction.float(), valid, intrinsics.float(),
+                              hypotheses, samples, threshold, seed)
+    rigid, inlier, _ = fit(*inputs, iterations=iterations, inverse_depth_weight=1e-4)
     if sampled is not None:
         initial = tuple(v[None].float() for v in sampled)
-        other = fit_rigid_motion(*inputs, initial=initial, iterations=iterations, inverse_depth_weight=1e-4)
-        if other[1].sum() > inlier.sum():
-            rigid, inlier = other[0], other[1]
+        other = fit(*inputs, initial=initial, iterations=iterations, inverse_depth_weight=1e-4)
+        better = other[1].sum() > inlier.sum()
+        rigid, inlier = torch.where(better, other[0], rigid), torch.where(better, other[1], inlier)
     rigid, inlier = rigid[0].to(dtype), inlier[0].to(dtype)
 
     tu, tv = x + prediction[..., 0], y + prediction[..., 1]
     inside = (tu >= 0) & (tu <= w - 1) & (tv >= 0) & (tv <= h - 1)
     background = valid & inside & (inlier > 0.5)
-    if background.sum() < 100:
-        return prediction[..., 2]
+    # Medians over the background as NaN-masked medians, which keeps the step free of host syncs.
     deviation = rigid[..., :2] - prediction[..., :2]
-    sigma_flow = _MAD * deviation[background].abs().median()
-    variance = (_MAD * (prediction[..., 2] - rigid[..., 2])[background].abs().median()) ** 2
-    fx = float(intrinsics[0])
+    sigma_flow = _MAD * torch.where(background[..., None], deviation.abs(), torch.nan).nanmedian()
+    variance = (_MAD * torch.where(background, (prediction[..., 2] - rigid[..., 2]).abs(), torch.nan).nanmedian()) ** 2
+    fx = intrinsics[0]
     bias2 = 0.5 * ((deviation**2).sum(-1) - 2 * sigma_flow**2).clamp_min(0) * rho1**2 / fx**2
     # Out of frame the flow has no correspondence, so its deviation is no evidence of motion.
     gain = torch.where(inside, variance / (variance + bias2).clamp_min(1e-30), inlier)
+    # Too little background to measure the network's error: keep the regressed values.
+    gain = torch.where(background.sum() < 100, 0, gain)
     return prediction[..., 2] + gain * (rigid[..., 2] - prediction[..., 2])
 
 
 @torch.no_grad()
 def camera_motion_fusion_postprocess(prediction, depth1, intrinsics, *, iterations=25, hypotheses=1024,
-                                     samples=20000, threshold=2.0, seed=0):
+                                     samples=20000, threshold=2.0, seed=0, compile_fit=False):
     """Replace the inverse-depth change of the full-resolution ``prediction`` (B,H,W,3) by its
-    empirical-Bayes fusion with the camera's rigid motion; ``depth1`` (B,H,W), ``intrinsics`` (B,4)."""
+    empirical-Bayes fusion with the camera's rigid motion; ``depth1`` (B,H,W), ``intrinsics`` (B,4).
+    ``compile_fit`` runs the rigid fit ``torch.compile``d."""
 
     batch, height, width, _ = prediction.shape
     depth1 = depth1[:, :height, :width].double()
@@ -129,7 +135,7 @@ def camera_motion_fusion_postprocess(prediction, depth1, intrinsics, *, iteratio
     processed = prediction.clone()
     for b in range(batch):
         drho = _fuse_one(prediction[b].double(), rho1[b], valid[b], intrinsics[b], iterations, hypotheses, samples,
-                         threshold, seed)
+                         threshold, seed, compiled(fit_rigid_motion, compile_fit))
         processed[b, ..., 2] = torch.where(valid[b] & torch.isfinite(drho), drho.to(prediction.dtype),
                                            prediction[b, ..., 2])
     return processed

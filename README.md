@@ -84,6 +84,27 @@ the intrinsics. `predict` also takes batched `(B, 3, H, W)` tensors. `camera_mot
 returns the raw network prediction without the training-free camera-motion fusion (Sec. 3.5 of the
 paper), which only changes the inverse-depth change.
 
+### Faster inference
+
+`from_pretrained` takes two opt-in speed settings. The paper numbers use the fp32 default.
+
+```python
+model = FoundationFlow.from_pretrained(checkpoint, precision="bf16")                # bfloat16 network
+model = FoundationFlow.from_pretrained(checkpoint, precision="bf16", compile=True)  # + torch.compile
+```
+
+| Setting | Spring (1920×1080) | KITTI (1242×375) |
+|---|---|---|
+| fp32 (default) | 3.39 s | 0.40 s |
+| `precision="bf16"` | 1.31 s | 0.24 s |
+| `precision="bf16", compile=True` | 0.96 s | 0.16 s |
+
+Seconds per pair on one RTX 6000 Ada, including camera-motion fusion and excluding the input
+depth. bf16 keeps correlation, the rigid fit and the fusion in fp32 and moves the benchmark metrics
+by under 1%. `compile=True` compiles once per input size, which takes several seconds, so it pays
+off when many pairs share a few sizes. The benchmark scripts accept the same settings as
+`--precision bf16` and `--compile`.
+
 ### Depth scale
 
 The network works in depth units of `depth_scale` per meter. Use the default `2.0` for indoor,

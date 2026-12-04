@@ -9,6 +9,7 @@ import torch
 from torch import nn
 
 from .backbone import FoundationFlowBackbone
+from .motion.direct_head import inference_autocast
 
 
 class FoundationFlowModel(nn.Module):
@@ -34,7 +35,8 @@ class FoundationFlowModel(nn.Module):
         ``camera_motion_fusion`` overrides the config: ``None`` follows it.
         """
 
-        features = self.backbone.forward_pair(image1, image2)
+        with inference_autocast(self.motion_head.config):
+            features = self.backbone.forward_pair(image1, image2)
         return self.motion_head(
             image1,
             image2,

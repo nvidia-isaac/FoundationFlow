@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import torch
 import torch.nn as nn
 
+from ...utils.torch_compile import compiled
 from ..backbone import FoundationFlowFeatures
 from .camera_motion_fusion import camera_motion_fusion_postprocess
 from .context_encoder import DINOv3ContextEncoder
@@ -15,6 +16,18 @@ from .correlation import CorrBlock
 from .direct_update_block import DirectFlowUpdateBlock
 from .rigid_prior import fit_rigid_motion
 from .sampling import cvx_upsample, depth_sampler
+
+
+def inference_autocast(config):
+    """bf16 autocast for the network modules when ``inference_precision: bf16``.
+
+    The checkpoint was trained in fp32. Only DINOv3, the encoders and the update block run in
+    bf16; correlation, the rigid fit and the camera-motion fusion stay in fp32, since their
+    Gauss-Newton solves and pixel coordinates need the precision.
+    """
+
+    enabled = config.get("inference_precision", "fp32") == "bf16"
+    return torch.autocast("cuda", dtype=torch.bfloat16, enabled=enabled)
 
 
 @dataclass(frozen=True)
@@ -143,9 +156,14 @@ class FoundationFlowMotionHead(nn.Module):
         coords0 = self.get_grid(image1, 16)
 
         frame1_features = {layer: pair[0] for layer, pair in features.backbone_features.items()}
-        cmap_pyramid = self.context_encoder(frame1_features)
+        with inference_autocast(config):
+            cmap_pyramid = [level.float() for level in self.context_encoder(frame1_features)]
 
         mask = None
+        use_compiled = bool(config.get("inference_compile", False))
+        fit = compiled(fit_rigid_motion, use_compiled)
+        prior_features = compiled(rigid_prior_features, use_compiled)
+        update_block = compiled(self.update_block, use_compiled)
         # One camera motion serves every scale, and each fit seeds the next.
         rigid_motion = None
         for index, (fmap1, fmap2) in enumerate(features.matching_pyramid):
@@ -186,7 +204,7 @@ class FoundationFlowMotionHead(nn.Module):
                 correlation = correlation_function(coords1)
                 # Each fit starts from the previous one, so a few Gauss-Newton
                 # steps per update suffice to track the slowly changing flow.
-                rigid, inlier, rigid_motion = fit_rigid_motion(
+                rigid, inlier, rigid_motion = fit(
                     coords0,
                     inv_depth1,
                     depth1_valid,
@@ -195,10 +213,12 @@ class FoundationFlowMotionHead(nn.Module):
                     initial=rigid_motion,
                     iterations=int(config["rigid_prior_iterations"]),
                 )
-                rigid_prior = rigid_prior_features(coords0, flow, rigid, inlier)
-                net, mask, delta = self.update_block(
-                    net, inp, correlation, flow, depth_residual, rigid_prior
-                )
+                rigid_prior = prior_features(coords0, flow, rigid, inlier)
+                with inference_autocast(config):
+                    net, mask, delta = update_block(
+                        net, inp, correlation, flow, depth_residual, rigid_prior
+                    )
+                net, mask, delta = net.float(), mask.float(), delta.float()
                 flow = flow + delta
 
         prediction = _upsample_projective_flow(flow, mask)
@@ -207,6 +227,6 @@ class FoundationFlowMotionHead(nn.Module):
             camera_motion_fusion = fusion is not None
         if camera_motion_fusion:
             prediction = camera_motion_fusion_postprocess(
-                prediction, depth1, intrinsics, **(fusion or {})
+                prediction, depth1, intrinsics, **(fusion or {}), compile_fit=use_compiled
             )
         return DenseProjectiveFlow(prediction)

@@ -57,18 +57,27 @@ def load_foundationflow_model(
     *,
     config: str | os.PathLike | Mapping[str, Any] | None = None,
     device: torch.device | str = "cuda",
+    precision: str | None = None,
+    compile: bool | None = None,
 ) -> tuple[FoundationFlowModel, dict]:
     """Load a released checkpoint and return ``(model.eval(), config)``.
 
     The checkpoint carries its own config and every weight, including the frozen
     DINOv3 backbone. An explicit ``config`` overrides the config, for example to
-    switch off the camera-motion fusion.
+    switch off the camera-motion fusion. ``precision`` and ``compile``, when given,
+    override ``inference_precision`` and ``inference_compile``.
     """
 
     payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if not isinstance(payload, Mapping) or payload.get("format") != CHECKPOINT_FORMAT:
         raise ValueError(f"{checkpoint} is not a {CHECKPOINT_FORMAT} checkpoint")
     resolved = load_config(config if config is not None else payload["config"])
+    if precision is not None:
+        if precision not in ("fp32", "bf16"):
+            raise ValueError(f"precision must be 'fp32' or 'bf16', got {precision!r}")
+        resolved["inference_precision"] = precision
+    if compile is not None:
+        resolved["inference_compile"] = bool(compile)
     # The DINOv3 weights come from the checkpoint, not from Meta's file.
     model = build_foundationflow_model({**resolved, "dinov3_ckpt": False})
     missing, unexpected = model.load_state_dict(payload["state"], strict=False)

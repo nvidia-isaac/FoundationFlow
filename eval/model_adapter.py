@@ -41,12 +41,22 @@ def add_model_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--checkpoint", default=str(DEFAULT_CHECKPOINT), help="FoundationFlow checkpoint"
     )
+    parser.add_argument(
+        "--precision", choices=("fp32", "bf16"), default=None,
+        help="inference precision; the paper numbers are fp32 (default: the model config)",
+    )
+    parser.add_argument(
+        "--compile", action="store_true", default=None,
+        help="run the update block and the rigid fit through torch.compile",
+    )
 
 
 def load_model_from_args(args: argparse.Namespace, device: str = "cuda"):
     """``(model, config)`` for the options added by ``add_model_arguments``."""
 
-    return load_foundationflow_model(args.checkpoint, device=device)
+    return load_foundationflow_model(
+        args.checkpoint, device=device, precision=args.precision, compile=args.compile
+    )
 
 
 def decode_model_output(

@@ -140,6 +140,8 @@ class FoundationFlow:
         *,
         device: str | torch.device | None = None,
         config: str | os.PathLike | Mapping[str, Any] | None = None,
+        precision: str | None = None,
+        compile: bool | None = None,
     ) -> "FoundationFlow":
         """Load a released checkpoint.
 
@@ -147,10 +149,18 @@ class FoundationFlow:
             checkpoint: path to a FoundationFlow checkpoint.
             device: defaults to CUDA when available.
             config: optional model config overriding the one stored in the checkpoint.
+            precision: ``"fp32"`` (default) or ``"bf16"``. bf16 runs the network
+                modules in bfloat16 on CUDA, which is faster and moves the metrics
+                by under 1% (README.md). The paper numbers are fp32.
+            compile: run the update block and the rigid fit through ``torch.compile``.
+                Each new input size first compiles for several seconds, so this pays
+                off when many pairs share a few sizes.
         """
 
         device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-        model, resolved = load_foundationflow_model(checkpoint, config=config, device=device)
+        model, resolved = load_foundationflow_model(
+            checkpoint, config=config, device=device, precision=precision, compile=compile
+        )
         return cls(model, resolved, device)
 
     @torch.inference_mode()

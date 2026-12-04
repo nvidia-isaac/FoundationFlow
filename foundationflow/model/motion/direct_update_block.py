@@ -5,6 +5,7 @@
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from .recurrent import ConvGRU
 
@@ -60,7 +61,27 @@ class DirectFlowUpdateBlock(nn.Module):
         # up to remain visible to the GRU.
         motion = torch.cat((flow[..., :2], 10 * flow[..., 2:3], 10 * depth_residual), dim=-1)
         motion = motion.clamp(-50.0, 50.0).permute(0, 3, 1, 2)
-        motion_encoding = self.motion_enc(motion) + self.motion_extra(rigid_prior.permute(0, 3, 1, 2))
-        net = self.gru(net, inp, self.correlation_encoder(correlation), motion_encoding)
+        projection = _summed_projection(
+            (
+                (self.correlation_encoder, correlation),
+                (self.motion_enc, motion),
+                (self.motion_extra, rigid_prior.permute(0, 3, 1, 2)),
+            )
+        )
+        net = self.gru(net, inp, projection)
         delta = self.delta(net).permute(0, 2, 3, 1)
         return net, self.mask(net), delta
+
+
+def _summed_projection(encoders):
+    """Sum of the encoders' outputs, each ending in a 1x1 convolution to the GRU input.
+
+    The final 1x1 convolutions run as one over the concatenated hidden maps, which avoids
+    materializing and adding a full GRU-input map per encoder.
+    """
+
+    hidden = torch.cat([encoder[:-1](x) for encoder, x in encoders], dim=1)
+    projections = [encoder[-1] for encoder, _ in encoders]
+    weight = torch.cat([conv.weight for conv in projections], dim=1)
+    bias = torch.stack([conv.bias for conv in projections]).sum(dim=0)
+    return F.conv2d(hidden, weight, bias)

@@ -32,3 +32,9 @@ rigid_prior_iterations: 4
 # Set to null to return the raw network prediction.
 camera_motion_fusion_postprocess:
   iterations: 25
+
+# Inference speed. bf16 runs DINOv3, the encoders and the update block in bfloat16 (correlation,
+# the rigid fit and the fusion stay fp32); the paper numbers are fp32. inference_compile runs the
+# update block and the rigid fit through torch.compile, compiling once per input size.
+inference_precision: fp32
+inference_compile: false
