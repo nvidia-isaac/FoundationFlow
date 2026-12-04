@@ -86,18 +86,19 @@ paper), which only changes the inverse-depth change.
 
 ### Faster inference
 
-`from_pretrained` takes two opt-in speed settings. The paper numbers use the fp32 default.
+`from_pretrained` runs the network in bf16 by default, falling back to fp32 on GPUs without native
+bf16. The paper numbers are fp32, which the benchmark scripts use.
 
 ```python
-model = FoundationFlow.from_pretrained(checkpoint, precision="bf16")                # bfloat16 network
-model = FoundationFlow.from_pretrained(checkpoint, precision="bf16", compile=True)  # + torch.compile
+model = FoundationFlow.from_pretrained(checkpoint, precision="fp32")  # paper numbers
+model = FoundationFlow.from_pretrained(checkpoint, compile=True)      # bf16 + torch.compile
 ```
 
 | Setting | Spring (1920×1080) | KITTI (1242×375) |
 |---|---|---|
-| fp32 (default) | 3.39 s | 0.40 s |
-| `precision="bf16"` | 1.31 s | 0.24 s |
-| `precision="bf16", compile=True` | 0.96 s | 0.16 s |
+| `precision="fp32"` | 3.39 s | 0.40 s |
+| bf16 (default) | 1.31 s | 0.24 s |
+| bf16, `compile=True` | 0.96 s | 0.16 s |
 
 Benchmarked on one RTX 6000 Ada, excluding depth estimation.
 

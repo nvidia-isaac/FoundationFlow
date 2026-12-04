@@ -125,6 +125,12 @@ def _as_intrinsics_batch(intrinsics, batch, device) -> torch.Tensor:
     return intrinsics.reshape(-1, 4).expand(batch, 4)
 
 
+def _has_native_bf16(device: torch.device) -> bool:
+    """Whether ``device`` is a GPU with bf16 tensor cores (Ampere or newer)."""
+
+    return device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
+
+
 class FoundationFlow:
     """Dense scene flow from two RGB-D frames that share camera intrinsics."""
 
@@ -140,7 +146,7 @@ class FoundationFlow:
         *,
         device: str | torch.device | None = None,
         config: str | os.PathLike | Mapping[str, Any] | None = None,
-        precision: str | None = None,
+        precision: str = "bf16",
         compile: bool | None = None,
     ) -> "FoundationFlow":
         """Load a released checkpoint.
@@ -149,15 +155,18 @@ class FoundationFlow:
             checkpoint: path to a FoundationFlow checkpoint.
             device: defaults to CUDA when available.
             config: optional model config overriding the one stored in the checkpoint.
-            precision: ``"fp32"`` (default) or ``"bf16"``. bf16 runs the network
-                modules in bfloat16 on CUDA, which is faster and moves the metrics
-                by under 1% (README.md). The paper numbers are fp32.
+            precision: ``"bf16"`` (default) or ``"fp32"``. bf16 runs the network
+                modules in bfloat16, which is faster and moves the metrics by under 1%
+                (README.md). It falls back to fp32 on GPUs without native bf16 and on
+                CPU. The paper numbers are fp32.
             compile: run the update block and the rigid fit through ``torch.compile``.
                 Each new input size first compiles for several seconds, so this pays
                 off when many pairs share a few sizes.
         """
 
         device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        if precision == "bf16" and not _has_native_bf16(device):
+            precision = "fp32"
         model, resolved = load_foundationflow_model(
             checkpoint, config=config, device=device, precision=precision, compile=compile
         )

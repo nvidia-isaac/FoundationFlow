@@ -42,8 +42,8 @@ def add_model_arguments(parser: argparse.ArgumentParser) -> None:
         "--checkpoint", default=str(DEFAULT_CHECKPOINT), help="FoundationFlow checkpoint"
     )
     parser.add_argument(
-        "--precision", choices=("fp32", "bf16"), default=None,
-        help="inference precision; the paper numbers are fp32 (default: the model config)",
+        "--precision", choices=("fp32", "bf16"), default="fp32",
+        help="inference precision; the paper numbers are fp32",
     )
     parser.add_argument(
         "--compile", action="store_true", default=None,
