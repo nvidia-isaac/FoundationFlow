@@ -36,12 +36,16 @@ pip install --no-build-isolation ./foundationflow/model/motion/correlation_cuda
 
 ## Model weights
 
-| Model | Download | Place at | SHA-256 |
-|---|---|---|---|
-| FoundationFlow v1 (paper model: 13.9M trained parameters and the 303M-parameter frozen DINOv3 ViT-L/16 LVD-1689M backbone) | [`foundationflow_v1.pth`](https://huggingface.co/nvidia/FoundationFlow/blob/main/foundationflow_v1.pth) (1.3 GB) | `checkpoints/foundationflow/` | `6e07176e…6389` |
+The checkpoint is hosted on Hugging Face at
+[nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow), together with its model card.
+It is the paper model: 13.9M trained parameters plus the frozen DINOv3 ViT-L/16 backbone.
+
+Request access on the model page, then log in and download:
 
 ```bash
-python scripts/download_checkpoints.py   # downloads the checkpoint and verifies it
+pip install -U huggingface_hub
+hf auth login
+hf download nvidia/FoundationFlow foundationflow_v1.pth --local-dir checkpoints/foundationflow
 ```
 
 The checkpoint includes Meta's DINOv3 weights unmodified. Those weights are governed by the
