@@ -90,37 +90,21 @@ paper), which only changes the inverse-depth change.
 
 ### Faster inference
 
-`from_pretrained` runs the network in bf16 by default, falling back to fp32 on GPUs without native
-bf16.
+FoundationFlow uses BF16 by default and falls back to FP32 when needed.
+For repeated inference at the same resolution, use `compile=True`.
 
 ```python
 model = FoundationFlow.from_pretrained(checkpoint, precision="fp32")  # full precision
-model = FoundationFlow.from_pretrained(checkpoint, compile=True)      # bf16 + torch.compile
+model = FoundationFlow.from_pretrained(checkpoint, compile=True)      # BF16 + torch.compile
 ```
 
-The first call with `compile=True` compiles parts of the decoder for the input size.
-Subsequent calls at the same resolution were faster in both benchmarks.
+Median time per pair and peak GPU memory on one RTX 6000 Ada, excluding depth estimation and compilation.
 
-We measured `model.predict` on one RTX 6000 Ada with PyTorch 2.9.1, CUDA 12.8, the CUDA
-correlation kernel and camera-motion fusion enabled. Each call processes one RGB-D pair.
-
-| Inference mode | Spring time | Spring peak memory | KITTI time | KITTI peak memory |
-|---|---:|---:|---:|---:|
-| FP32 | 3.225 s | 12.09 GiB | 0.489 s | 3.70 GiB |
-| BF16 (default) | 1.220 s | 10.40 GiB | 0.271 s | 3.31 GiB |
-| BF16 with `compile=True` | 0.903 s | 7.65 GiB | 0.175 s | 2.67 GiB |
-
-Time is the median of nine synchronized calls after three warm-ups. Peak GPU memory is the
-largest `torch.cuda.max_memory_allocated()` reading across those calls, including the
-model and inputs. RGB and precomputed FoundationStereo depth were already on the GPU.
-Timings exclude data loading, depth estimation and compilation.
-
-- **Spring (1920 × 1080)** uses left-camera frames 1 and 2 from each of the nine
-  [evaluation scenes](eval/splits/spring.json) with `depth_scale=0.15 / 0.065`.
-- **KITTI 2015 (1242 × 375)** uses uncropped training pairs `000000` through `000008`
-  with `depth_scale=0.1 / 0.54`.
-  The [accuracy evaluation](eval/benchmarks/kitti.md) uses a different split and crops
-  the top 80 rows.
+| Setting | Spring (1920 × 1080) | KITTI (1242 × 375) |
+|---|---:|---:|
+| FP32 | 3.225 s / 12.09 GiB | 0.489 s / 3.70 GiB |
+| BF16 (default) | 1.220 s / 10.40 GiB | 0.271 s / 3.31 GiB |
+| BF16 + `compile=True` | 0.903 s / 7.65 GiB | 0.175 s / 2.67 GiB |
 
 ### Depth scale
 
