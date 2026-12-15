@@ -153,13 +153,11 @@ class FoundationFlowMotionHead(nn.Module):
         config = self.config
         batch, _, height, width = image1.shape
         flow = torch.zeros(batch, height // 16, width // 16, 3, device=image1.device)
-        coords0 = self.get_grid(image1, 16)
 
         frame1_features = {layer: pair[0] for layer, pair in features.backbone_features.items()}
         with inference_autocast(config):
             cmap_pyramid = self.context_encoder(frame1_features)
 
-        mask = None
         use_compiled = bool(config.get("inference_compile", False))
         fit = compiled(fit_rigid_motion, use_compiled)
         prior_features = compiled(rigid_prior_features, use_compiled)
@@ -185,9 +183,7 @@ class FoundationFlowMotionHead(nn.Module):
             inv_depth1, depth1_valid = _safe_inverse_depth(depth1_scale)
             inv_depth2, _ = _safe_inverse_depth(depth2_scale)
 
-            if index >= 1:
-                coords0 = self.get_grid(image1, scale)
-                flow = _upsample_projective_flow(flow, mask)
+            coords0 = self.get_grid(image1, scale)
 
             for _ in range(iters[index]):
                 coords1 = coords0 + flow[..., :2]
@@ -216,13 +212,18 @@ class FoundationFlowMotionHead(nn.Module):
                 )
                 rigid_prior = prior_features(coords0, flow, rigid, inlier)
                 with inference_autocast(config):
-                    net, mask, delta = update_block(
+                    net, delta = update_block(
                         net, inp, correlation, flow, depth_residual, rigid_prior
                     )
-                net, mask, delta = net.float(), mask.float(), delta.float()
-                flow = flow + delta
+                net = net.float()
+                flow = flow + delta.float()
 
-        prediction = _upsample_projective_flow(flow, mask)
+            # Only the final state at each scale is used for convex upsampling.
+            with inference_autocast(config):
+                mask = self.update_block.mask(net)
+            flow = _upsample_projective_flow(flow, mask.float())
+
+        prediction = flow
         fusion = config.get("camera_motion_fusion_postprocess")
         if camera_motion_fusion is None:
             camera_motion_fusion = fusion is not None

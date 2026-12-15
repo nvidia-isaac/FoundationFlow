@@ -107,15 +107,19 @@ def fit_rigid_motion(
         return 1 / (1 + (norm / robust_scale) ** 2) ** 2
 
     enough = fitting.flatten(1).sum(dim=1) >= min_pixels
+    fitting = fitting.float()
+    zeros = torch.zeros_like(depth)
+    identity = torch.eye(6, device=flow.device)
     for _ in range(iterations):
         (X, Y, Z), z, error = residual(rotation, translation)
         # Rows of d(u, v, q_weight * q) / d(translation, rotation) for a left-multiplied update,
         # the projection derivative P times [I | -[moved]x] written out per entry, each scaled by
         # sqrt(weight) so the normal equations are one (6 x 3N) @ (3N x 6) product.
-        root = (fitting.float() * robust_weight(error)).sqrt()
-        a, b = root * fx / z, root * fy / z
-        pu, pv, pq = -root * fx * X / z**2, -root * fy * Y / z**2, -root * q_weight / z**2
-        zeros = torch.zeros_like(z)
+        root = (fitting * robust_weight(error)).sqrt()
+        z2 = z.square()
+        wx, wy = root * fx, root * fy
+        a, b = wx / z, wy / z
+        pu, pv, pq = -wx * X / z2, -wy * Y / z2, -root * q_weight / z2
         # Laid out (B, 6 parameters, 3 residuals, H, W), so stacking copies whole maps.
         rows = torch.stack(
             (
@@ -132,7 +136,7 @@ def fit_rigid_motion(
         hessian = rows @ rows.transpose(1, 2)
         gradient = (rows @ weighted_error).squeeze(-1)
         damping = 1e-4 * hessian.diagonal(dim1=-2, dim2=-1).mean(dim=-1).clamp_min(1e-6)
-        hessian = hessian + damping.view(batch, 1, 1) * torch.eye(6, device=flow.device)
+        hessian = hessian + damping.view(batch, 1, 1) * identity
         # solve_ex skips the host-side error check, which would stall the GPU on every step. The
         # damping keeps the system non-singular, and a non-finite step is dropped below.
         step = -torch.linalg.solve_ex(hessian, gradient.unsqueeze(-1))[0].squeeze(-1)
