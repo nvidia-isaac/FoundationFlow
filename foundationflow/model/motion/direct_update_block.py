@@ -24,7 +24,7 @@ def _head(in_dim, mid_dim, out_dim):
 
 
 class DirectFlowUpdateBlock(nn.Module):
-    """Regress additive ``(du, dv, d(1/Z))`` updates and convex-upsampling weights."""
+    """Update recurrent state and scene flow. The mask head runs once per scale."""
 
     def __init__(self, config, hidden_dim=256, mask_scale=2):
         super().__init__()
@@ -70,7 +70,7 @@ class DirectFlowUpdateBlock(nn.Module):
         )
         net = self.gru(net, inp, projection)
         delta = self.delta(net).permute(0, 2, 3, 1)
-        return net, self.mask(net), delta
+        return net, delta
 
 
 def _summed_projection(encoders):
