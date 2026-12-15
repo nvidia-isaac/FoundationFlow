@@ -157,7 +157,7 @@ class FoundationFlowMotionHead(nn.Module):
 
         frame1_features = {layer: pair[0] for layer, pair in features.backbone_features.items()}
         with inference_autocast(config):
-            cmap_pyramid = [level.float() for level in self.context_encoder(frame1_features)]
+            cmap_pyramid = self.context_encoder(frame1_features)
 
         mask = None
         use_compiled = bool(config.get("inference_compile", False))
@@ -173,8 +173,9 @@ class FoundationFlowMotionHead(nn.Module):
                 num_levels=config["correlation_levels"],
                 radius=config["correlation_radius"],
             )
+            # Cast only the current level and release it after initializing net and inp.
             net, inp = torch.split(
-                cmap_pyramid[index], [config["hidden_dim"], config["context_dim"]], dim=1
+                cmap_pyramid.pop(0).float(), [config["hidden_dim"], config["context_dim"]], dim=1
             )
             net, inp = torch.tanh(net), torch.relu(inp)
             scale = 16 // (2**index)
