@@ -90,21 +90,21 @@ paper), which only changes the inverse-depth change.
 
 ### Faster inference
 
-FoundationFlow uses BF16 by default and falls back to FP32 when needed.
+FoundationFlow uses bf16 by default and falls back to fp32 when needed.
 For repeated inference at the same resolution, use `compile=True`.
 
 ```python
 model = FoundationFlow.from_pretrained(checkpoint, precision="fp32")  # full precision
-model = FoundationFlow.from_pretrained(checkpoint, compile=True)      # BF16 + torch.compile
+model = FoundationFlow.from_pretrained(checkpoint, compile=True)      # bf16 + torch.compile
 ```
 
 Median time per pair and peak GPU memory on one RTX 6000 Ada, excluding depth estimation and compilation.
 
 | Setting | Spring (1920 × 1080) | KITTI (1242 × 375) |
 |---|---:|---:|
-| FP32 | 3.225 s / 12.09 GiB | 0.489 s / 3.70 GiB |
-| BF16 (default) | 1.220 s / 10.40 GiB | 0.271 s / 3.31 GiB |
-| BF16 + `compile=True` | 0.903 s / 7.65 GiB | 0.175 s / 2.67 GiB |
+| fp32 | 3.225 s / 12.09 GiB | 0.489 s / 3.70 GiB |
+| bf16 (default) | 1.220 s / 10.40 GiB | 0.271 s / 3.31 GiB |
+| bf16 + `compile=True` | 0.903 s / 7.65 GiB | 0.175 s / 2.67 GiB |
 
 ### Depth scale
 
