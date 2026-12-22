@@ -1,3 +1,11 @@
+<p align="center">
+  <img src="https://nvidia-isaac.github.io/FoundationFlow/assets/figures/teaser.webp" alt="FoundationFlow predicts dense 3D scene flow from two RGB-D frames and leads on six out-of-distribution benchmarks." width="100%">
+</p>
+
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.02196">Paper</a> | <a href="https://nvidia-isaac.github.io/FoundationFlow/">Project page</a> | <a href="https://github.com/nvidia-isaac/FoundationFlow">Code</a> | <a href="https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset">Dataset</a> | <a href="https://huggingface.co/collections/nvidia/foundationflow">Collection</a>
+</p>
+
 # Model Overview
 
 ### Description:
