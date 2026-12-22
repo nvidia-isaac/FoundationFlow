@@ -12,7 +12,7 @@ This model is for research and development only.
 ### License/Terms of Use:
 GOVERNING DOWNLOAD TERMS: Use of the model is governed by the [NVIDIA License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/LICENSE).
 
-ADDITIONAL INFORMATION: [MIT License](https://opensource.org/license/mit), [BSD 3-Clause License](https://opensource.org/license/BSD-3-Clause), [DINOv3 License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/foundationflow/model/backbones/dinov3/LICENSE.md), and [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode.en). The checkpoint includes Meta's frozen DINOv3 ViT-L/16 backbone weights, unmodified.
+ADDITIONAL INFORMATION: [MIT License](https://opensource.org/license/mit), [BSD 3-Clause License](https://opensource.org/license/BSD-3-Clause), [DINOv3 License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/foundationflow/model/backbones/dinov3/LICENSE.md), and [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode.en). The checkpoint's frozen DINOv3 ViT-L/16 weights are Meta's, unmodified, and remain governed by the DINOv3 License.
 
 ### Deployment Geography:
 Global
