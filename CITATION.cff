@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use FoundationFlow, please cite it as below."
+title: "FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation"
+type: software
+repository-code: "https://github.com/nvidia-isaac/FoundationFlow"
+authors:
+  - name: "NVIDIA Corporation"

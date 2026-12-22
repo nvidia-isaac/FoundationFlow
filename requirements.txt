@@ -1,0 +1,12 @@
+# PyTorch with CUDA: install from https://pytorch.org first, for example
+#   pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128
+numpy
+opencv-python-headless
+pyyaml
+# Benchmark evaluation
+h5py
+imageio
+pillow
+pypng
+scipy
+tqdm
