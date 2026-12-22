@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation</title>
+  <meta name="description" content="FoundationFlow estimates dense, metric 3D scene flow from two RGB-D frames. Trained only on simulated data, it leads six out-of-distribution benchmarks covering driving, animation, egocentric video, people and robots.">
+  <meta property="og:title" content="FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation">
+  <meta property="og:description" content="Dense, metric 3D scene flow from two RGB-D frames, trained only on simulated data.">
+  <meta property="og:image" content="assets/figures/teaser.webp">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css?v=202612211800">
+  <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <script type="module" src="assets/site.js?v=202612211800"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nv-bar">
+    <div class="nv-bar-inner">
+      <a class="nv-logo" href="https://www.nvidia.com/en-us/research/" aria-label="NVIDIA Research" target="_blank" rel="noopener"><svg viewBox="0 0 108.472 20" fill="currentColor" aria-hidden="true" focusable="false"><path id="nvidia-logo-reg" d="M1072.628,253.918v-.3h.192c.105,0,.248.008.248.136s-.073.163-.2.163h-.243m0,.211h.129l.3.524h.327l-.33-.545a.3.3,0,0,0,.311-.323c0-.285-.2-.377-.53-.377h-.482v1.245h.276v-.524m1.4-.1a1.2,1.2,0,1,0-1.2,1.157,1.14,1.14,0,0,0,1.2-1.157m-.347,0a.854.854,0,0,1-.855.891v0a.889.889,0,1,1,.855-.887Z" transform="translate(-965.557 -237.878)" /> <path id="nvidia-logo-NVIDIA" d="M463.9,151.934v13.127h3.707V151.934Zm-29.164-.018v13.145h3.74v-10.2l2.918.01a2.674,2.674,0,0,1,2.086.724c.586.625.826,1.632.826,3.476v5.995h3.624V157.8c0-5.183-3.3-5.882-6.536-5.882Zm35.134.018v13.127h6.013c3.2,0,4.249-.533,5.38-1.727a7.352,7.352,0,0,0,1.316-4.692,7.789,7.789,0,0,0-1.2-4.516c-1.373-1.833-3.352-2.191-6.306-2.191Zm3.677,2.858h1.594c2.312,0,3.808,1.039,3.808,3.733s-1.5,3.734-3.808,3.734h-1.594Zm-14.992-2.858-3.094,10.4-2.965-10.4h-4l4.234,13.127h5.343l4.267-13.127Zm25.749,13.127h3.708V151.935h-3.709ZM494.7,151.939l-5.177,13.117h3.656l.819-2.318h6.126l.775,2.318h3.969l-5.216-13.118Zm2.407,2.393,2.246,6.145h-4.562Z" transform="translate(-399.551 -148.155)" /> <path id="nvidia-logo-eye-mark" data-name="Eye Mark" d="M129.832,124.085v-1.807c.175-.013.353-.022.533-.028,4.941-.155,8.183,4.246,8.183,4.246s-3.5,4.863-7.255,4.863a4.553,4.553,0,0,1-1.461-.234v-5.478c1.924.232,2.31,1.082,3.467,3.01l2.572-2.169a6.81,6.81,0,0,0-5.042-2.462,9.328,9.328,0,0,0-1,.059m0-5.968v2.7c.177-.014.355-.025.533-.032,6.871-.232,11.348,5.635,11.348,5.635s-5.142,6.253-10.5,6.253a7.906,7.906,0,0,1-1.383-.122v1.668a9.1,9.1,0,0,0,1.151.075c4.985,0,8.59-2.546,12.081-5.559.578.463,2.948,1.591,3.435,2.085-3.319,2.778-11.055,5.018-15.44,5.018-.423,0-.829-.026-1.228-.064v2.344h18.947v-20Zm0,13.009v1.424c-4.611-.822-5.89-5.615-5.89-5.615a9.967,9.967,0,0,1,5.89-2.85v1.563h-.007a4.424,4.424,0,0,0-3.437,1.571s.845,3.035,3.444,3.908m-8.189-4.4a11.419,11.419,0,0,1,8.189-4.449v-1.463c-6.043.485-11.277,5.6-11.277,5.6s2.964,8.569,11.277,9.354v-1.555C123.731,133.451,121.643,126.728,121.643,126.728Z" transform="translate(-118.555 -118.117)" fill="#74b71b" /></svg></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="paper-header">
+      <h1><span class="title-line"><strong>FoundationFlow:</strong> Simple, Direct, and</span> <span class="title-line">Zero-Shot Scene Flow Estimation</span></h1>
+      <ul class="authors" aria-label="Authors">
+        <li><a href="https://tweishen.github.io/" target="_blank" rel="noopener">Tianwei Shen</a></li><li><a href="https://www.linkedin.com/in/alex-efitorov/" target="_blank" rel="noopener">Aleksandr Efitorov</a></li><li><a href="https://www.linkedin.com/in/zixi-liu-169b2591/" target="_blank" rel="noopener">Zixi Liu</a></li><li><a href="https://www.linkedin.com/in/dlzou/" target="_blank" rel="noopener">Daniel Zou</a></li><li><a href="https://www.linkedin.com/in/sohapouya/" target="_blank" rel="noopener">Soha Pouya</a></li><li><a href="https://sbirchfield.github.io/" target="_blank" rel="noopener">Stan Birchfield</a></li><li><a href="https://wenbowen123.github.io/" target="_blank" rel="noopener">Bowen Wen</a></li><li><a href="https://www.linkedin.com/in/hesamrabeti/" target="_blank" rel="noopener">Hesam Rabeti</a></li>
+      </ul>
+      <a class="affiliation-logo" href="https://www.nvidia.com/en-us/research/" target="_blank" rel="noopener"><img src="assets/nvidia.svg" width="117" height="35" alt="NVIDIA"></a>
+      <div class="paper-links" role="group" aria-label="Project resources">
+        <a class="button" href="https://arxiv.org/abs/2612.02196" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Paper</span></a>
+        <a class="button" href="https://github.com/nvidia-isaac/FoundationFlow" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg><span>Code</span></a>
+        <a class="button" href="https://huggingface.co/nvidia/FoundationFlow" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg><span>Model</span></a>
+        <a class="button" href="https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span>Dataset</span></a>
+      </div>
+    </header>
+
+    <figure class="teaser">
+      <video data-autoplay muted loop playsinline preload="metadata" poster="assets/video/hero_droid.jpg" width="2252" height="720" aria-label="A real DROID robot episode beside FoundationFlow's 3D motion trails">
+        <source src="assets/video/hero_droid.mp4" type="video/mp4">
+      </video>
+      <video class="teaser-trails" muted loop playsinline preload="none" poster="assets/video/hero_droid.jpg" width="972" height="720" aria-hidden="true" data-src="assets/video/hero_droid.mp4"></video>
+      <figcaption>FoundationFlow&rsquo;s scene flow on a real robot sequence from the <a href="https://droid-dataset.github.io/" target="_blank" rel="noopener">DROID</a> dataset. The prediction is dense, and the 3D trails show only points sampled on the moving robot arm.</figcaption>
+    </figure>
+
+    <section id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Abstract</h2>
+      <p class="abstract">Scene flow for embodied systems has to be precise, metric, and generalizable. Currently, no method achieves all three. We present FoundationFlow, a scene-flow model that, trained only on simulated data, performs strongly on out-of-distribution (OOD) benchmarks it was never trained on. To achieve this, we build the recurrent coarse-to-fine refinement over correlation volumes on top of frozen vision foundation models. To close the data gap in the missing regimes, we create the FoundationFlow Synthetic Dataset (FFSD), which covers robot manipulation and moving people. Together, this model and data let FoundationFlow predict each pixel's image motion and depth change directly, instead of the per-pixel rigid-body motion that previous methods estimate. The result is simpler and faster, with no loss in accuracy or generalization. To thoroughly evaluate the generalization of our model, we introduce a benchmark suite that covers domains including egocentric video, autonomous driving, robotics and human motion. Across the existing and additional benchmarks, FoundationFlow achieves leading performance, outperforming previous baselines while running 1.7&times; faster than MS-RAFT-3D. We release the code, the model, and the dataset.</p>
+    </section>
+
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Zero-Shot Results</h2>
+      <div class="viewer" data-viewer="benchmarks">
+        <div class="tabs" role="tablist" aria-label="Benchmark" data-tabs></div>
+        <div class="stage stage-3d" data-stage3d>
+          <div class="input-view">
+            <video data-view="input" muted loop playsinline preload="metadata"></video>
+            <span class="chip-label">Input</span>
+            <span class="chip-label chip-flow">Optical flow (FoundationFlow)</span>
+          </div>
+          <div class="cloud" data-cloud>
+            <span class="chip-label">3D scene flow (FoundationFlow)</span>
+            <span class="cloud-hint"><span class="hint-mouse">Drag to rotate &middot; scroll to zoom &middot; double-click to reset</span><span class="hint-touch">Drag to rotate &middot; pinch to zoom &middot; double-tap to reset</span></span>
+          </div>
+        </div>
+        <div class="stage pan" style="--pan: 60rem"><video data-view="compare" muted loop playsinline preload="metadata"></video></div>
+        <p class="pan-hint" aria-hidden="true">Swipe sideways to see all panels &rarr;</p>
+        <div class="clip-info" data-clip-info aria-live="polite"></div>
+      </div>
+      <p class="table-note">The 3D view shows each frame&rsquo;s point cloud, with arrows for the 3D motion of moving points (camera motion removed), coloured by speed. In the depth change, <span class="dz-toward">blue</span> is motion toward the camera and <span class="dz-away">red</span> motion away from it. Gray areas in the ground truth are masked-out regions where the ground truth is low-confidence, such as the region around the robot arm, which keeps the benchmarks precise. Panoptic Studio&rsquo;s ground truth is sparse tracked points.</p>
+    </section>
+
+    <section id="method" aria-labelledby="method-title">
+      <h2 id="method-title">Method</h2>
+      <figure>
+        <div class="pan" style="--pan: 50rem"><img src="assets/figures/architecture.webp" width="2400" height="841" loading="lazy" decoding="async" alt="FoundationFlow overview: frozen DINOv3 features feed a context pyramid and a matching pyramid; a coarse-to-fine recurrent decoder regresses the scene flow with a rigid prior as extra input; camera-motion fusion refines the inverse-depth change at inference."></div>
+        <p class="pan-hint" aria-hidden="true">Swipe sideways to see all panels &rarr;</p>
+      </figure>
+      <p>Given two RGB-D frames (depth from stereo, a depth sensor or a monocular estimator), FoundationFlow predicts the scene flow of each pixel, i.e. its optical flow and inverse-depth change.</p>
+      <div class="highlights method-steps">
+        <article><h3>Frozen DINOv3</h3><p>The vision foundation model, with a shallow CNN for finer details, is the feature backbone that feeds the context and matching feature pyramids. Built with <a href="https://github.com/facebookresearch/dinov3" target="_blank" rel="noopener">DINOv3</a>.</p></article>
+        <article><h3>Direct recurrent decoder</h3><p>A coarse-to-fine convolutional GRU directly regresses the optical flow and inverse-depth change, guided by the correlation and a depth-consistency residual.</p></article>
+        <article><h3>Rigid-motion prior</h3><p>At every iteration, the camera ego-motion fitted to the current scene flow is fed back as a prior, filling in hard regions such as occlusions and points that leave the image.</p></article>
+        <article><h3>Camera-motion fusion</h3><p>A training-free step at inference estimates the camera motion from the flow and the first depth map, and pulls the depth change of static points toward it. This removes drift when depth is estimated frame by frame.</p></article>
+      </div>
+    </section>
+
+    <section id="data" aria-labelledby="data-title">
+      <h2 id="data-title">Trained in Sim, Generalized on Real</h2>
+      <h3><a href="https://huggingface.co/datasets/nvidia/FoundationFlow-Synthetic-Dataset" target="_blank" rel="noopener">FoundationFlow Synthetic Dataset (FFSD)</a></h3>
+      <figure class="data-figure">
+        <div class="pan" style="--pan: 40rem"><img src="assets/figures/ffsd.webp" width="2020" height="890" loading="lazy" decoding="async" alt="FFSD samples: robots from table, head and wrist cameras; people in furnished rooms from static, follow and egocentric cameras, each with its ground-truth optical flow inset."></div>
+        <p class="pan-hint" aria-hidden="true">Swipe sideways to see all panels &rarr;</p>
+        <figcaption>Robot manipulation (top) and people (bottom), rendered in <a href="https://developer.nvidia.com/isaac/sim" target="_blank" rel="noopener">NVIDIA Isaac Sim&trade;</a>.</figcaption>
+      </figure>
+      <h3>Other synthetic datasets used in the training</h3>
+      <figure class="data-figure">
+        <div class="pan" style="--pan: 48rem"><img src="assets/figures/public.webp" width="2440" height="336" loading="lazy" decoding="async" alt="Public training sets, each with its ground-truth optical flow inset: FlyingThings3D, Monkaa, Driving, Virtual KITTI 2 and Sintel."></div>
+        <p class="pan-hint" aria-hidden="true">Swipe sideways to see all panels &rarr;</p>
+      </figure>
+    </section>
+
+    <section id="benchmarks" aria-labelledby="benchmarks-title">
+      <h2 id="benchmarks-title">Benchmarks</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Method</th>
+              <th scope="col">KITTI<small>SF outliers % &darr;</small></th><th scope="col">Spring<small>SF outliers % &darr;</small></th>
+              <th scope="col">ADT-Flow<small>EPE3D mm &darr;</small></th><th scope="col">Dyn. Replica<small>EPE3D mm &darr;</small></th>
+              <th scope="col">Panoptic<small>EPE3D mm &darr;</small></th><th scope="col">DROID-Flow<small>EPE3D mm &darr;</small></th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="7"><span>Optical flow + depth lifting</span></td></tr>
+            <tr><td>SEA-RAFT + depth</td><td>25.43</td><td>17.36</td><td>23.47</td><td>3.81</td><td>46.42</td><td>11.84</td></tr>
+            <tr><td>WAFT + depth</td><td>25.15</td><td>19.13</td><td>31.54</td><td class="second">3.44</td><td>40.68</td><td>7.22</td></tr>
+            <tr><td>UFM + depth</td><td>23.66</td><td>15.98</td><td>16.61</td><td>4.42</td><td>44.06</td><td>7.70</td></tr>
+            <tr class="group"><td colspan="7"><span>Scene flow</span></td></tr>
+            <tr><td>RAFT-3D (Things)</td><td>21.20</td><td>16.50</td><td>15.16</td><td>6.60</td><td>25.86</td><td>3.79</td></tr>
+            <tr><td>MS-RAFT-3D (Things)</td><td class="second">14.59</td><td class="second">14.52</td><td class="second">10.52</td><td>4.26</td><td>25.21</td><td>5.85</td></tr>
+            <tr><td>MS-RAFT-3D (Spring)</td><td>15.75</td><td class="seen">12.94</td><td>11.05</td><td>3.64</td><td class="best">23.92</td><td class="second">3.75</td></tr>
+            <tr class="group"><td colspan="7"><span>Monocular scene flow and 4D reconstruction</span></td></tr>
+            <tr><td>ZeroMSF</td><td>62.31</td><td class="seen">56.96</td><td>72.15</td><td class="seen">21.71</td><td>37.21</td><td>10.79</td></tr>
+            <tr><td>Any4D</td><td>70.64</td><td>93.49</td><td>31.11</td><td class="seen">17.28</td><td>35.81</td><td>12.22</td></tr>
+            <tr class="ours"><td>FoundationFlow (zero-shot)</td><td class="best">5.51</td><td class="best">13.71</td><td class="best">5.77</td><td class="best">1.48</td><td class="second">24.36</td><td class="best">3.26</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pan-hint" aria-hidden="true">Swipe the table sideways for every benchmark &rarr;</p>
+      <p class="table-note"><span class="swatch best"></span>best <span class="swatch second"></span>second best. &dagger; denotes the model is trained with the data in the benchmark. All benchmarks are zero-shot for FoundationFlow.</p>
+    </section>
+
+    <section id="wild" aria-labelledby="wild-title">
+      <h2 id="wild-title">Applications</h2>
+      <p>We run the zero-shot FoundationFlow checkpoint on more videos, none of them in its training data. It works with different sources of depth: monocular depth from a single video (Depth Anything 3) or a depth sensor (RealSense). Below are a few use cases of its scene flow: <strong>detecting moving objects</strong>, <strong>estimating the camera trajectory</strong>, and <strong>chaining the frame-to-frame scene flow into 3D tracks</strong>. These are qualitative results only, and none of these clips is benchmarked.</p>
+      <div class="viewer" data-viewer="wild">
+        <div class="modes" role="group" aria-label="3D view" data-modes>
+          <button type="button" class="mode" data-mode="moving" aria-pressed="true"><strong>Moving objects</strong><span>Moving points in <span class="mode-orange">orange</span></span></button>
+          <button type="button" class="mode" data-mode="flow" aria-pressed="false"><strong>3D scene flow</strong><span>Object motion as arrows</span></button>
+          <button type="button" class="mode" data-mode="camera" aria-pressed="false"><strong>Camera trajectory</strong><span>Estimated from the scene flow</span></button>
+          <button type="button" class="mode" data-mode="tracks" aria-pressed="false"><strong>3D tracks</strong><span>Points followed over time</span></button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Application clip" data-tabs></div>
+        <div class="stage stage-3d" data-stage3d>
+          <div class="input-view">
+            <video data-view="input" muted loop playsinline preload="metadata"></video>
+            <span class="chip-label">Input</span>
+            <span class="chip-label chip-flow">Optical flow (FoundationFlow)</span>
+          </div>
+          <div class="cloud" data-cloud>
+            <span class="chip-label">3D view (FoundationFlow)</span>
+            <span class="cloud-hint"><span class="hint-mouse">Drag to rotate &middot; scroll to zoom &middot; double-click to reset</span><span class="hint-touch">Drag to rotate &middot; pinch to zoom &middot; double-tap to reset</span></span>
+          </div>
+        </div>
+        <div class="clip-info" data-clip-info aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="failures" aria-labelledby="failures-title">
+      <h2 id="failures-title">Failure cases</h2>
+      <p>FoundationFlow still fails on some videos. In each clip below, orange marks the points it detects as moving, and the white line is the moving object as annotated in <a href="https://davischallenge.org/" target="_blank" rel="noopener">DAVIS</a>. Orange outside the white line is wrong. Both clips use Depth Anything 3 depth.</p>
+      <figure>
+        <div class="pan" style="--pan: 45rem"><video data-autoplay muted loop playsinline preload="metadata" poster="assets/video/motocross_failure.jpg" src="assets/video/motocross_failure.mp4" aria-label="Motocross jump: input, optical flow, and the moving points against the annotated object outline"></video></div>
+        <p class="pan-hint" aria-hidden="true">Swipe sideways to see all panels &rarr;</p>
+        <figcaption><strong>Motion blur.</strong> When the camera or the object moves fast and the frames blur, the quality of the depth input affects the scene flow estimate. Regions outside the moving object&rsquo;s silhouette are wrongly marked as moving. Clip from <a href="https://davischallenge.org/" target="_blank" rel="noopener">DAVIS</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="pan" style="--pan: 45rem"><video data-autoplay muted loop playsinline preload="metadata" poster="assets/video/blackswan_failure.jpg" src="assets/video/blackswan_failure.mp4" aria-label="Black swan: input, optical flow, and the moving points against the annotated object outline"></video></div>
+        <p class="pan-hint" aria-hidden="true">Swipe sideways to see all panels &rarr;</p>
+        <figcaption><strong>Reflections.</strong> Reflections affect both the depth and the flow estimates. Here the flow follows the swan&rsquo;s reflection and the ripples on the water, so large patches of the pond are wrongly marked as moving. Clip from <a href="https://davischallenge.org/" target="_blank" rel="noopener">DAVIS</a>.</figcaption>
+      </figure>
+    </section>
+
+    <section id="citation" aria-labelledby="citation-title">
+      <div class="citation-head"><h2 id="citation-title">Citation</h2><button class="copy" type="button" data-copy>Copy</button></div>
+      <pre id="bibtex">@article{shen2026foundationflow,
+  title   = {FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation},
+  author  = {Shen, Tianwei and Efitorov, Aleksandr and Liu, Zixi and Zou, Daniel and Pouya, Soha and Birchfield, Stan and Wen, Bowen and Rabeti, Hesam},
+  journal = {arXiv preprint arXiv:2612.02196},
+  year    = {2026}
+}</pre>
+    </section>
+  </main>
+
+  <footer class="nv-footer">
+    <div class="nv-footer-inner">
+      <nav class="legal" aria-label="NVIDIA legal">
+        <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="https://www.nvidia.com/en-us/privacy-center/" target="_blank" rel="noopener">Manage My Privacy</a>
+        <a href="https://www.nvidia.com/en-us/preferences/email-preferences/" target="_blank" rel="noopener">Do Not Sell or Share My Data</a>
+        <a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/" target="_blank" rel="noopener">Terms of Service</a>
+        <a href="https://www.nvidia.com/en-us/about-nvidia/accessibility/" target="_blank" rel="noopener">Accessibility</a>
+        <a href="https://www.nvidia.com/en-us/about-nvidia/company-policies/" target="_blank" rel="noopener">Corporate Policies</a>
+        <a href="https://www.nvidia.com/en-us/contact/" target="_blank" rel="noopener">Contact</a>
+      </nav>
+      <p>Copyright &copy; 2026 NVIDIA Corporation</p>
+    </div>
+  </footer>
+</body>
+</html>
