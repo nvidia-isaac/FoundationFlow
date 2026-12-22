@@ -10,11 +10,9 @@ developed by NVIDIA. Built with DINOv3.
 This model is for research and development only.
 
 ### License/Terms of Use:
-The model weights and code are released under the
-[NVIDIA License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/LICENSE), for
-non-commercial research use only. The checkpoint also includes Meta's frozen DINOv3 ViT-L/16
-backbone weights, unmodified, which are governed by the
-[DINOv3 License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/foundationflow/model/backbones/dinov3/LICENSE.md).
+GOVERNING DOWNLOAD TERMS: Use of the model is governed by the [NVIDIA License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/LICENSE).
+
+ADDITIONAL INFORMATION: [MIT License](https://opensource.org/license/mit), [BSD 3-Clause License](https://opensource.org/license/BSD-3-Clause), [DINOv3 License](https://github.com/nvidia-isaac/FoundationFlow/blob/main/foundationflow/model/backbones/dinov3/LICENSE.md), and [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode.en). The checkpoint includes Meta's frozen DINOv3 ViT-L/16 backbone weights, unmodified.
 
 ### Deployment Geography:
 Global
@@ -25,8 +23,8 @@ dynamic scenes from RGB-D input, for example to separate independently moving ob
 motion or to track manipulated objects.
 
 ### Release Date:
-GitHub 12/04/2026 via [https://github.com/nvidia-isaac/FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) <br>
-Hugging Face 12/04/2026 via [https://huggingface.co/nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow) <br>
+GitHub 12/21/2026 via [https://github.com/nvidia-isaac/FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow) <br>
+Hugging Face 12/21/2026 via [https://huggingface.co/nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow) <br>
 
 ## Reference(s):
 - FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation (paper link to be added).
