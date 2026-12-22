@@ -27,7 +27,7 @@ GitHub 12/21/2026 via [https://github.com/nvidia-isaac/FoundationFlow](https://g
 Hugging Face 12/21/2026 via [https://huggingface.co/nvidia/FoundationFlow](https://huggingface.co/nvidia/FoundationFlow) <br>
 
 ## Reference(s):
-- FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation (paper link to be added).
+- Paper: [FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation](https://arxiv.org/abs/2612.02196)
 - Code: [nvidia-isaac/FoundationFlow](https://github.com/nvidia-isaac/FoundationFlow)
 - Backbone: [DINOv3](https://github.com/facebookresearch/dinov3)
 
